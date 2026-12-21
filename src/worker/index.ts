@@ -96,7 +96,12 @@ app.get("/api/rooms/:code/ws", rateLimit("RL_WS"), async (c) => {
   // Re-wrap DO error responses so they carry the API headers.
   const body = (await res.json().catch(() => null)) as { error?: string; message?: string } | null;
   const errorCode = body?.error === "not_found" ? "not_found" : "bad_request";
-  return apiError(c, errorCode, body?.message, res.status === 404 ? 404 : res.status === 426 ? 426 : HTTP_STATUS[errorCode]);
+  return apiError(
+    c,
+    errorCode,
+    body?.message,
+    res.status === 404 ? 404 : res.status === 426 ? 426 : HTTP_STATUS[errorCode],
+  );
 });
 
 app.notFound((c) => apiError(c, "not_found", "Nicht gefunden."));

@@ -5,9 +5,15 @@ import { freeCenterIndex, hasFreeCenter } from "../../shared/card";
 import type { CardSize, PlayerId, RoomSettings } from "../../shared/model";
 import { uniqueName, validateName } from "../../shared/names";
 import type { ClientMessage } from "../../shared/protocol";
-import { duplicateTermMessage, MAX_CUSTOM_TERMS, MAX_POOL_TERMS, normalizeTerm, validateTerm } from "../../shared/terms";
-import { AppError } from "../errors";
 import { CLOSE_CODES } from "../../shared/protocol";
+import {
+  duplicateTermMessage,
+  MAX_CUSTOM_TERMS,
+  MAX_POOL_TERMS,
+  normalizeTerm,
+  validateTerm,
+} from "../../shared/terms";
+import { AppError } from "../errors";
 import type { RoomEngine } from "./engine";
 import type { Outbox, SocketAttachment } from "./sockets";
 import type { CardRow, PlayerRow, RoundRow, TermRow } from "./store";
@@ -272,7 +278,8 @@ function hostTerms(e: RoomEngine, c: Client, msg: Msg<"host:terms">, now: number
   const enable = new Set(msg.enable);
   for (const id of [...disable, ...enable]) {
     if (!terms.has(id)) throw new AppError("terms_invalid", "Unbekannter Begriff.");
-    if (disable.has(id) && enable.has(id)) throw new AppError("bad_request", "Ein Begriff kann nicht gleichzeitig an und aus sein.");
+    if (disable.has(id) && enable.has(id))
+      throw new AppError("bad_request", "Ein Begriff kann nicht gleichzeitig an und aus sein.");
   }
 
   let disabledCount = 0;

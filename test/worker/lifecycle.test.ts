@@ -3,8 +3,8 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import type { CardView } from "../../src/shared/model";
 import { CLOSE_CODES } from "../../src/shared/protocol";
-import type { RoomDO } from "../../src/worker/room-do";
 import type { SocketAttachment } from "../../src/worker/room/sockets";
+import type { RoomDO } from "../../src/worker/room-do";
 import { api, connect, createRoom, join, TestSocket } from "./helpers";
 
 const stubOf = (code: string) => env.ROOMS.getByName(code);
@@ -18,7 +18,11 @@ async function patchRoomRecord(code: string, patch: Record<string, unknown>): Pr
   });
 }
 
-async function patchAttachments(code: string, playerId: string | null, patch: Partial<SocketAttachment>): Promise<void> {
+async function patchAttachments(
+  code: string,
+  playerId: string | null,
+  patch: Partial<SocketAttachment>,
+): Promise<void> {
   await runInDurableObject(stubOf(code), (_i, state) => {
     for (const ws of state.getWebSockets()) {
       const att = ws.deserializeAttachment() as SocketAttachment;
@@ -44,7 +48,9 @@ describe("hibernation / eviction", () => {
       (instance as unknown as { marker?: number }).marker = 42;
     });
     await evictDurableObject(stub); // hibernates the sockets
-    expect(await runInDurableObject(stub, (instance: RoomDO) => (instance as unknown as { marker?: number }).marker)).toBeUndefined();
+    expect(
+      await runInDurableObject(stub, (instance: RoomDO) => (instance as unknown as { marker?: number }).marker),
+    ).toBeUndefined();
 
     // existing socket: attachment still maps it to Anna
     a.sock.send({ t: "mark", cid: "m2", round: 1, cell: 1 });
@@ -118,7 +124,13 @@ describe("alarm", () => {
     expect(await runDurableObjectAlarm(stubOf(room.code))).toBe(true);
     const r = await a.sock.next("room");
     expect(r.room.hostId).toBe(anna.playerId);
-    expect(r.ev).toMatchObject({ type: "hostChanged", from: room.playerId, to: anna.playerId, toName: "Anna", reason: "auto" });
+    expect(r.ev).toMatchObject({
+      type: "hostChanged",
+      from: room.playerId,
+      to: anna.playerId,
+      toName: "Anna",
+      reason: "auto",
+    });
     expect(r.terms).toHaveLength(64);
     expect((await b.sock.next("room")).terms).toBeUndefined();
 
@@ -182,7 +194,11 @@ describe("cards", () => {
     });
     expect(new Set(signatures).size).toBe(2000);
     const stored = await runInDurableObject(stubOf(room.code), (_i, state) =>
-      state.storage.sql.exec<{ n: number; seeds: number }>("SELECT COUNT(*) AS n, COUNT(DISTINCT seed) AS seeds FROM cards WHERE round_no = 99").one(),
+      state.storage.sql
+        .exec<{ n: number; seeds: number }>(
+          "SELECT COUNT(*) AS n, COUNT(DISTINCT seed) AS seeds FROM cards WHERE round_no = 99",
+        )
+        .one(),
     );
     expect(stored).toEqual({ n: 2000, seeds: 2000 });
   });
@@ -202,11 +218,14 @@ describe("limits", () => {
     const stub = stubOf(room.code);
     await runInDurableObject(stub, (instance: RoomDO) => {
       instance.engine.run(() => {
-        for (let i = 0; i < 260; i++) instance.engine.emit("termsChanged", { added: i, disabled: 0, enabled: 0 }, Date.now());
+        for (let i = 0; i < 260; i++)
+          instance.engine.emit("termsChanged", { added: i, disabled: 0, enabled: 0 }, Date.now());
       });
     });
     const stats = await runInDurableObject(stub, (_i, state) =>
-      state.storage.sql.exec<{ n: number; lo: number; hi: number }>("SELECT COUNT(*) AS n, MIN(seq) AS lo, MAX(seq) AS hi FROM events").one(),
+      state.storage.sql
+        .exec<{ n: number; lo: number; hi: number }>("SELECT COUNT(*) AS n, MIN(seq) AS lo, MAX(seq) AS hi FROM events")
+        .one(),
     );
     expect(stats).toEqual({ n: 200, lo: 61, hi: 260 });
     const { welcome } = await connect(room.code, room.token);

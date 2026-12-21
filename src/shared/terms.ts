@@ -27,7 +27,8 @@ export function termKey(text: string): string {
 
 export type TermProblem = "too_short" | "too_long" | "zalgo" | "no_key";
 
-export type TermCheck = { ok: true; text: string; key: string } | { ok: false; problem: TermProblem; text: string; message: string };
+export type TermCheck =
+  { ok: true; text: string; key: string } | { ok: false; problem: TermProblem; text: string; message: string };
 
 export function termProblemMessage(problem: TermProblem, text: string): string {
   const shown = text.length > 0 ? `„${text}“` : "Ein leerer Begriff";
@@ -45,7 +46,12 @@ export function termProblemMessage(problem: TermProblem, text: string): string {
 
 export function validateTerm(input: string): TermCheck {
   const text = normalizeTerm(input);
-  const fail = (problem: TermProblem): TermCheck => ({ ok: false, problem, text, message: termProblemMessage(problem, text) });
+  const fail = (problem: TermProblem): TermCheck => ({
+    ok: false,
+    problem,
+    text,
+    message: termProblemMessage(problem, text),
+  });
   const len = graphemeCount(text);
   if (len < TERM_MIN_LENGTH) return fail("too_short");
   if (len > TERM_MAX_LENGTH) return fail("too_long");

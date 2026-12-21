@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatRoomCode, generateRoomCode, parseRoomCode, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from "../../src/shared/roomcode";
+import {
+  formatRoomCode,
+  generateRoomCode,
+  parseRoomCode,
+  ROOM_CODE_ALPHABET,
+  ROOM_CODE_LENGTH,
+} from "../../src/shared/roomcode";
 
 describe("room codes", () => {
   it("uses a 31-character alphabet without look-alikes", () => {

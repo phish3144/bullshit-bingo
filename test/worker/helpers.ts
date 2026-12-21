@@ -79,7 +79,11 @@ export class TestSocket {
   }
 
   /** Next not-yet-consumed message matching `pred` (waits up to `timeoutMs`). */
-  next<T extends ServerMessage["t"]>(t: T, pred: (m: Extract<ServerMessage, { t: T }>) => boolean = () => true, timeoutMs = 3000) {
+  next<T extends ServerMessage["t"]>(
+    t: T,
+    pred: (m: Extract<ServerMessage, { t: T }>) => boolean = () => true,
+    timeoutMs = 3000,
+  ) {
     const match = (m: Msg): boolean => m !== "pong" && m.t === t && pred(m as Extract<ServerMessage, { t: T }>);
     const i = this.queue.findIndex(match);
     if (i >= 0) {
@@ -93,7 +97,11 @@ export class TestSocket {
         const idx = this.waiters.indexOf(waiter);
         if (idx >= 0) {
           this.waiters.splice(idx, 1);
-          reject(new Error(`timeout waiting for "${t}"; got ${JSON.stringify(this.log.map((m) => (m === "pong" ? m : m.t)))}`));
+          reject(
+            new Error(
+              `timeout waiting for "${t}"; got ${JSON.stringify(this.log.map((m) => (m === "pong" ? m : m.t)))}`,
+            ),
+          );
         }
       }, timeoutMs);
     });
@@ -137,7 +145,11 @@ export class TestSocket {
 }
 
 /** Opens a socket, sends hello and waits for welcome. */
-export async function connect(code: string, token: string, opts: { ip?: string } = {}): Promise<{ sock: TestSocket; welcome: WelcomeMessage }> {
+export async function connect(
+  code: string,
+  token: string,
+  opts: { ip?: string } = {},
+): Promise<{ sock: TestSocket; welcome: WelcomeMessage }> {
   const sock = await TestSocket.open(code, opts);
   sock.send({ t: "hello", v: 1, token });
   const welcome = await sock.next("welcome");

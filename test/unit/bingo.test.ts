@@ -22,7 +22,9 @@ describe("lineMasks", () => {
         expect(mask).toBe(maskOf(lineCells(line, size)));
       }
       expect(lineCells({ kind: "diag", index: 0 }, size)).toEqual(Array.from({ length: size }, (_, k) => k * size + k));
-      expect(lineCells({ kind: "diag", index: 1 }, size)).toEqual(Array.from({ length: size }, (_, k) => k * size + size - 1 - k));
+      expect(lineCells({ kind: "diag", index: 1 }, size)).toEqual(
+        Array.from({ length: size }, (_, k) => k * size + size - 1 - k),
+      );
       expect(lineCells({ kind: "col", index: 1 }, size)).toEqual(Array.from({ length: size }, (_, k) => k * size + 1));
     });
   }

@@ -1,0 +1,11 @@
+# Security headers for Workers Static Assets (docs/PLAN.md §10).
+# Only applied to deployed assets; the Vite dev server ignores this file.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Vite emits content-hashed file names below /assets/, so they can be cached forever.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

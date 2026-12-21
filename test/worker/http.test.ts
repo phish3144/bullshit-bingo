@@ -41,7 +41,10 @@ describe("POST /api/rooms", () => {
     const notJson = await api("/api/rooms", { method: "POST", body: "{nope" });
     expect(notJson.status).toBe(400);
 
-    const badName = await api("/api/rooms", { method: "POST", body: JSON.stringify(createBody({ host: { name: "x" } })) });
+    const badName = await api("/api/rooms", {
+      method: "POST",
+      body: JSON.stringify(createBody({ host: { name: "x" } })),
+    });
     expect(badName.status).toBe(400);
     expect(((await badName.json()) as ApiError).error).toBe("name_invalid");
   });
@@ -72,12 +75,16 @@ describe("POST /api/rooms", () => {
     const disabled = ACTIVE_DEFAULT_TERMS.filter((t) => !keep.has(t.id)).map((t) => t.id);
     const ok = await api("/api/rooms", {
       method: "POST",
-      body: JSON.stringify(createBody({ settings: { cardSize: 3, freeCenter: true }, terms: { disabledDefaults: disabled, custom: [] } })),
+      body: JSON.stringify(
+        createBody({ settings: { cardSize: 3, freeCenter: true }, terms: { disabledDefaults: disabled, custom: [] } }),
+      ),
     });
     expect(ok.status).toBe(201);
     const noFree = await api("/api/rooms", {
       method: "POST",
-      body: JSON.stringify(createBody({ settings: { cardSize: 3, freeCenter: false }, terms: { disabledDefaults: disabled, custom: [] } })),
+      body: JSON.stringify(
+        createBody({ settings: { cardSize: 3, freeCenter: false }, terms: { disabledDefaults: disabled, custom: [] } }),
+      ),
     });
     expect(noFree.status).toBe(400);
   });
@@ -101,7 +108,14 @@ describe("GET /api/rooms/:code", () => {
     const res = await api(`/api/rooms/${lenient}`);
     expect(res.status).toBe(200);
     const info = (await res.json()) as RoomInfoResponse;
-    expect(info).toEqual({ code: room.code, title: "Weekly", phase: "lobby", playerCount: 1, maxPlayers: 12, cardSize: 4 });
+    expect(info).toEqual({
+      code: room.code,
+      title: "Weekly",
+      phase: "lobby",
+      playerCount: 1,
+      maxPlayers: 12,
+      cardSize: 4,
+    });
   });
 
   it("returns 404 for unknown and malformed codes", async () => {
@@ -194,7 +208,9 @@ describe("misc", () => {
 
   it("rejects WebSocket upgrades from foreign origins and non-upgrade requests", async () => {
     const room = await createRoom();
-    const foreign = await api(`/api/rooms/${room.code}/ws`, { headers: { Upgrade: "websocket", Origin: "https://evil.example" } });
+    const foreign = await api(`/api/rooms/${room.code}/ws`, {
+      headers: { Upgrade: "websocket", Origin: "https://evil.example" },
+    });
     expect(foreign.status).toBe(403);
     const plain = await api(`/api/rooms/${room.code}/ws`);
     expect(plain.status).toBe(426);

@@ -123,7 +123,10 @@ export function suffixName(name: string, n: number): string {
  * Returns the name itself if its key is free, otherwise the first free "Name 2", "Name 3", ….
  * `isTaken` receives a nameKey.
  */
-export function uniqueName(name: string, isTaken: (key: string) => boolean): { name: string; key: string; adjusted: boolean } {
+export function uniqueName(
+  name: string,
+  isTaken: (key: string) => boolean,
+): { name: string; key: string; adjusted: boolean } {
   const key = nameKey(name);
   if (!isTaken(key)) return { name, key, adjusted: false };
   for (let n = 2; n < 10_000; n++) {

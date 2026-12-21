@@ -173,7 +173,10 @@ export class RoomStore {
 
   /** True if an active player other than `exceptId` uses this name key. */
   isNameKeyTaken(key: string, exceptId?: PlayerId): boolean {
-    return this.first(`SELECT id FROM players WHERE status = 'active' AND name_key = ? AND id != ?`, key, exceptId ?? "") !== null;
+    return (
+      this.first(`SELECT id FROM players WHERE status = 'active' AND name_key = ? AND id != ?`, key, exceptId ?? "") !==
+      null
+    );
   }
 
   colorUsage(): Map<string, number> {

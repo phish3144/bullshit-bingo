@@ -1,0 +1,96 @@
+/* Design tokens – Entwurf 2 „Bingohalle“ with the fixes from docs/PLAN.md, Entscheidung E. */
+:root {
+  color-scheme: dark;
+  --bg: #160a2b;
+  --bg2: #1f0f3d;
+  --panel: #28124c;
+  --panel2: #331a5e;
+  --line: #4b2a86;
+  --ink: #fff7e6;
+  --muted: #cdbdf2;
+  --dark: #140826;
+  --well: #0f0520;
+
+  /* Neon pink is decoration only (glows, borders, small dots) – never behind white text. */
+  --pink: #ff3d8b;
+  /* Pink surfaces with white text: #b8125a → 6.4:1 with #fff (WCAG AA, comfortably). */
+  --pink-ink: #b8125a;
+  /* Stamp ("Dauber") gradient: lightest stop #c2185b → 5.9:1 with #fff, main #b0104f → 6.9:1. */
+  --dauber-hi: #c2185b;
+  --dauber: #b0104f;
+  --dauber-lo: #8a0a3e;
+
+  --cyan: #2ee6ff;
+  --yellow: #ffd23f;
+  --green: #45f08a;
+  --orange: #ff8a3d;
+  --err: #ffb0c8;
+
+  --display: "Bungee", "Arial Black", Impact, system-ui, sans-serif;
+  --body: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --led: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "JetBrains Mono", "Liberation Mono", monospace;
+
+  --glow-pink: 0 0 3px #fff, 0 0 10px var(--pink), 0 0 24px var(--pink), 0 0 44px var(--pink);
+  --glow-cyan: 0 0 3px #fff, 0 0 10px var(--cyan), 0 0 24px var(--cyan), 0 0 44px var(--cyan);
+  --glow-yellow: 0 0 6px var(--yellow), 0 0 22px rgba(255, 210, 63, 0.6);
+  --glow-soft-yellow: 0 0 10px rgba(255, 210, 63, 0.6);
+  --glow-soft-cyan: 0 0 8px rgba(46, 230, 255, 0.6);
+  --btn-shadow: 0 5px 0 var(--dark), 0 0 0 2px rgba(255, 255, 255, 0.08);
+  --dots: rgba(255, 255, 255, 0.07);
+  --halo: #45197d;
+  --cell-bg: #1c0b36;
+  --cell-border: #4f2d8c;
+  --mini-empty: #2a1550;
+  --ic-bg: #24104a;
+  --inp-bg: #12061f;
+}
+
+/* Pssst-Modus (Tarnmodus): muted colours, no glow, no animation, compact. */
+html.quiet {
+  --bg: #17121f;
+  --bg2: #1c1626;
+  --panel: #221b2e;
+  --panel2: #2a2238;
+  --line: #3a3150;
+  --muted: #b9b0c9;
+  --well: #141019;
+  --pink: #9c6a82;
+  --pink-ink: #7d3b5c;
+  --dauber-hi: #7d3b5c;
+  --dauber: #733654;
+  --dauber-lo: #5f2c46;
+  --cyan: #8fb8c2;
+  --yellow: #cdbb84;
+  --green: #8fbf9f;
+  --orange: #c39a7b;
+  --glow-pink: none;
+  --glow-cyan: none;
+  --glow-yellow: none;
+  --glow-soft-yellow: none;
+  --glow-soft-cyan: none;
+  --btn-shadow: 0 3px 0 var(--dark);
+  --dots: transparent;
+  --halo: #1c1626;
+  --cell-bg: #141019;
+  --cell-border: #3a3150;
+  --mini-empty: #2e2640;
+  --ic-bg: #2a2238;
+  --inp-bg: #141019;
+}
+
+html.quiet *,
+html.quiet *::before,
+html.quiet *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

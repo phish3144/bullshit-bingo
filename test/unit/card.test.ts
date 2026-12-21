@@ -4,8 +4,8 @@ import {
   freeCenterIndex,
   generateCard,
   hasFreeCenter,
-  partialFisherYates,
   PoolTooSmallError,
+  partialFisherYates,
   termCellCount,
 } from "../../src/shared/card";
 import type { CardSize } from "../../src/shared/model";
@@ -48,7 +48,9 @@ describe("generateCard", () => {
   });
 
   it("gives different cards for different seeds", () => {
-    const cards = new Set(Array.from({ length: 50 }, () => cardSignature(generateCard(pool(40), 5, true, randomSeed()))));
+    const cards = new Set(
+      Array.from({ length: 50 }, () => cardSignature(generateCard(pool(40), 5, true, randomSeed()))),
+    );
     expect(cards.size).toBe(50);
   });
 
@@ -74,9 +76,13 @@ describe("generateCard", () => {
     expect(freeCenterIndex(5, true)).toBe(12);
     expect(freeCenterIndex(3, true)).toBe(4);
     expect(freeCenterIndex(4, true)).toBe(-1);
-    expect([termCellCount(5, true), termCellCount(5, false), termCellCount(4, true), termCellCount(3, true), termCellCount(3, false)]).toEqual([
-      24, 25, 16, 8, 9,
-    ]);
+    expect([
+      termCellCount(5, true),
+      termCellCount(5, false),
+      termCellCount(4, true),
+      termCellCount(3, true),
+      termCellCount(3, false),
+    ]).toEqual([24, 25, 16, 8, 9]);
   });
 
   it("throws pool_too_small if the pool cannot fill the card", () => {

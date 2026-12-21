@@ -33,7 +33,14 @@ describe("hello / welcome", () => {
     const room = await createRoom({ settings: { title: "Retro", cardSize: 5, freeCenter: true } });
     const { welcome } = await connect(room.code, room.token);
     expect(welcome.you).toEqual({ playerId: room.playerId, isHost: true });
-    expect(welcome.room).toMatchObject({ code: room.code, title: "Retro", phase: "lobby", hostId: room.playerId, termCount: 64, locked: false });
+    expect(welcome.room).toMatchObject({
+      code: room.code,
+      title: "Retro",
+      phase: "lobby",
+      hostId: room.playerId,
+      termCount: 64,
+      locked: false,
+    });
     expect(welcome.round).toBeNull();
     expect(welcome.card).toBeNull();
     expect(welcome.players).toEqual([
@@ -175,12 +182,18 @@ describe("rounds and marking", () => {
     const { room, host, others } = await startedRoom(["Ben", "Cleo"]);
     const [ben, cleo] = others as [(typeof others)[number], (typeof others)[number]];
     const cardOf = (sock: TestSocket) =>
-      (sock.log.find((m) => m !== "pong" && m.t === "roundStarted") as Extract<ServerMessage, { t: "roundStarted" }>).card as CardView;
+      (sock.log.find((m) => m !== "pong" && m.t === "roundStarted") as Extract<ServerMessage, { t: "roundStarted" }>)
+        .card as CardView;
     const benRow = rowCells(cardOf(ben.sock), 5, 0);
     const cleoRow = rowCells(cardOf(cleo.sock), 5, 4);
     for (const cell of benRow) ben.sock.send({ t: "mark", cid: cid(), round: 1, cell });
     const first = await host.sock.next("bingo");
-    expect(first.winner).toMatchObject({ playerId: ben.playerId, name: "Ben", place: 1, line: { kind: "row", index: 0 } });
+    expect(first.winner).toMatchObject({
+      playerId: ben.playerId,
+      name: "Ben",
+      place: 1,
+      line: { kind: "row", index: 0 },
+    });
     expect(first.ev).toMatchObject({ type: "bingo", place: 1, playerId: ben.playerId });
     for (const cell of cleoRow) cleo.sock.send({ t: "mark", cid: cid(), round: 1, cell });
     const second = await host.sock.next("bingo");
@@ -199,7 +212,12 @@ describe("rounds and marking", () => {
     await host.sock.next("presence", (m) => m.playerId === ben.playerId && !m.online);
     const again = await connect(room.code, ben.token);
     const expectedMarks = benRow.reduce((m, c) => m | (1 << c), 0);
-    expect(again.welcome.card).toEqual({ ...cardOf(ben.sock), marks: expectedMarks, place: 1, winningLine: { kind: "row", index: 0 } });
+    expect(again.welcome.card).toEqual({
+      ...cardOf(ben.sock),
+      marks: expectedMarks,
+      place: 1,
+      winningLine: { kind: "row", index: 0 },
+    });
     expect(again.welcome.round?.winners.map((w) => [w.name, w.place])).toEqual([
       ["Ben", 1],
       ["Cleo", 2],
@@ -241,7 +259,9 @@ describe("rounds and marking", () => {
 
     const stub = env.ROOMS.getByName(room.code);
     const rows = await runInDurableObject(stub, (_i, state) => ({
-      cards: state.storage.sql.exec<{ player_id: string; cells_json: string }>("SELECT player_id, cells_json FROM cards WHERE round_no = 2").toArray(),
+      cards: state.storage.sql
+        .exec<{ player_id: string; cells_json: string }>("SELECT player_id, cells_json FROM cards WHERE round_no = 2")
+        .toArray(),
       pool: state.storage.sql.exec<{ pool_json: string }>("SELECT pool_json FROM rounds WHERE no = 2").one().pool_json,
     }));
     expect(rows.cards.map((c) => c.player_id).sort()).toEqual([offline.playerId, room.playerId].sort());

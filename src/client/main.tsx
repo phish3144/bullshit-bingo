@@ -1,7 +1,22 @@
 import { render } from "preact";
+import "./styles/fonts.css";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/start.css";
+import "./styles/room.css";
+import "./styles/overlay.css";
+import { App } from "./app";
+import { pruneIdentities } from "./storage";
 
-function App() {
-  return <h1>Bullshit-Bingo</h1>;
+async function boot() {
+  // Dev-only mock backend (`?mock`). `import.meta.env.DEV` is false in production builds,
+  // so this branch and the dynamic import are removed from the bundle.
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has("mock")) {
+    const { installMock } = await import("./net/mock");
+    installMock();
+  }
+  pruneIdentities();
+  render(<App />, document.getElementById("app")!);
 }
 
-render(<App />, document.getElementById("app")!);
+void boot();

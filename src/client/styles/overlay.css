@@ -1,0 +1,309 @@
+/* BINGO overlay, toasts, dialogs, confetti. */
+
+/* Non-modal: pointer events pass through to the card so marking is never blocked. */
+.bingo-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgba(10, 3, 22, 0.62);
+  animation: fadein 0.2s ease-out;
+}
+.bingo-ov.mine {
+  background: rgba(10, 3, 22, 0.8);
+}
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+}
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220vmax;
+  height: 220vmax;
+  margin: -110vmax 0 0 -110vmax;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 61, 139, 0.3) 0 9deg, rgba(255, 61, 139, 0) 9deg 18deg);
+  animation: spin 18s linear infinite;
+  -webkit-mask: radial-gradient(circle, #000 0, transparent 55%);
+  mask: radial-gradient(circle, #000 0, transparent 55%);
+}
+.bingo-in {
+  position: relative;
+  text-align: center;
+  padding: 20px;
+  max-width: 640px;
+  width: 100%;
+  background: radial-gradient(closest-side, rgba(10, 3, 22, 0.75), rgba(10, 3, 22, 0));
+}
+.balls {
+  display: flex;
+  justify-content: center;
+  gap: clamp(4px, 1.6vw, 14px);
+  margin-bottom: 18px;
+}
+.balls span {
+  width: clamp(48px, 14vw, 96px);
+  height: clamp(48px, 14vw, 96px);
+  font-size: clamp(24px, 7.5vw, 52px);
+  border-width: 4px;
+  box-shadow:
+    inset 0 -8px 0 rgba(0, 0, 0, 0.2),
+    0 0 26px var(--c);
+}
+.bingo-ov.loud .balls span {
+  animation: ballin 0.6s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+.bingo-ov:not(.loud) .balls span {
+  animation: popin 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.balls span:nth-child(2) {
+  animation-delay: 0.08s !important;
+}
+.balls span:nth-child(3) {
+  animation-delay: 0.16s !important;
+}
+.balls span:nth-child(4) {
+  animation-delay: 0.24s !important;
+}
+.balls span:nth-child(5) {
+  animation-delay: 0.32s !important;
+}
+@keyframes ballin {
+  0% {
+    transform: translateY(-120vh) rotate(-200deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes popin {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+.place {
+  font-family: var(--display);
+  font-size: clamp(24px, 6.5vw, 42px);
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: var(--glow-pink);
+  margin: 0;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.bingo-ov.loud .place {
+  animation: popin 0.5s 0.45s both cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.bingo-in .sub {
+  font-weight: 750;
+  color: var(--muted);
+  margin: 10px 0 14px;
+  font-size: 16px;
+}
+.bingo-in .you-are {
+  display: block;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 20px;
+  color: var(--yellow);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.podium {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+}
+.podium span {
+  background: #24104a;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.podium span.me {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.bingo-in .btn {
+  pointer-events: auto;
+}
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 90;
+}
+
+/* ---------- Toasts ---------- */
+.toasts {
+  position: fixed;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  cursor: pointer;
+  font-weight: 750;
+  font-size: 15px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 3px solid var(--dark);
+  background: var(--panel2);
+  color: var(--ink);
+  box-shadow:
+    0 6px 0 var(--dark),
+    0 8px 30px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  animation: drop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.toast.error {
+  background: #ffd0dc;
+  color: var(--dark);
+}
+.toast.success {
+  background: var(--green);
+  color: var(--dark);
+}
+.toast.bingo {
+  background: var(--pink-ink);
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+html.quiet .toast.bingo {
+  font-family: var(--body);
+  font-weight: 700;
+  text-transform: none;
+  font-size: 13.5px;
+  padding: 6px 12px;
+  border-width: 2px;
+  box-shadow: none;
+}
+/* In a room, toasts sit below the sticky header instead of covering it. */
+.room ~ .toasts {
+  top: 104px;
+}
+html.quiet .room ~ .toasts {
+  top: 92px;
+}
+@media (max-width: 640px) {
+  .room ~ .toasts {
+    top: 92px;
+  }
+  .toast {
+    font-size: 14px;
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-80px);
+    opacity: 0;
+  }
+}
+
+/* ---------- Dialogs ---------- */
+dialog.dlg {
+  background: var(--panel);
+  color: var(--ink);
+  border: 3px solid var(--line);
+  border-radius: 22px;
+  padding: 0;
+  width: min(480px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.3);
+}
+dialog.dlg.wide {
+  width: min(600px, calc(100vw - 24px));
+}
+dialog.dlg::backdrop {
+  background: rgba(10, 3, 22, 0.78);
+}
+.dlg-in {
+  padding: 8px 18px 18px;
+}
+.dlg-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.dlg-h h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: 18px;
+  flex: 1;
+  line-height: 1.15;
+  padding-top: 10px;
+}
+.dlg-in p {
+  margin: 0 0 12px;
+}
+.dlg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.manage {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.manage li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--well);
+  flex-wrap: wrap;
+}
+.manage .nm {
+  font-weight: 800;
+  flex: 1;
+  min-width: 6em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.manage .acts {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-left: auto;
+}
+.manage .q {
+  font-weight: 700;
+  color: var(--yellow);
+  font-size: 13px;
+}

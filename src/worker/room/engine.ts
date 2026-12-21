@@ -5,9 +5,17 @@
 // The only `await`s in a handler happen before any state is read (token hashing) or after delivery (alarm).
 import type { CreateRoomRequest, JoinRequest, JoinResponse, RoomInfoResponse } from "../../shared/api";
 import { cardSignature, generateCard, hasFreeCenter } from "../../shared/card";
-import { DEFAULT_TERMS, ACTIVE_DEFAULT_TERMS } from "../../shared/data/default-terms.de";
 import { AVATAR_COLOR_IDS, AVATAR_EMOJIS } from "../../shared/data/avatars";
-import type { FeedEvent, FeedEventType, PlayerId, PlayerSummary, RoomSettings, TermId, Winner } from "../../shared/model";
+import { ACTIVE_DEFAULT_TERMS, DEFAULT_TERMS } from "../../shared/data/default-terms.de";
+import type {
+  FeedEvent,
+  FeedEventType,
+  PlayerId,
+  PlayerSummary,
+  RoomSettings,
+  TermId,
+  Winner,
+} from "../../shared/model";
 import { graphemeCount, hasZalgo, sanitizeText, uniqueName, validateName } from "../../shared/names";
 import {
   CLOSE_CODES,
@@ -51,15 +59,7 @@ import {
 } from "./constants";
 import { handleMessage } from "./handlers";
 import { SocketLimiter } from "./limiter";
-import {
-  closeSocket,
-  getAttachment,
-  isOpen,
-  Outbox,
-  type SocketAttachment,
-  sendJson,
-  setAttachment,
-} from "./sockets";
+import { closeSocket, getAttachment, isOpen, Outbox, type SocketAttachment, sendJson, setAttachment } from "./sockets";
 import { type CardRow, type PlayerRow, type RoomRecord, RoomStore, type RoundRow, type TermRow } from "./store";
 import { cardView, playerSummary, progressOf, roomView, roundView, termView, winnerOf } from "./views";
 
@@ -83,7 +83,8 @@ class ConflictError extends Error {}
 const MAX_QUEUED_DURING_HELLO = 20;
 
 const tooLarge = (s: string): boolean =>
-  s.length > MAX_MESSAGE_BYTES || (s.length > MAX_MESSAGE_BYTES / 3 && new TextEncoder().encode(s).length > MAX_MESSAGE_BYTES);
+  s.length > MAX_MESSAGE_BYTES ||
+  (s.length > MAX_MESSAGE_BYTES / 3 && new TextEncoder().encode(s).length > MAX_MESSAGE_BYTES);
 
 export class RoomEngine {
   readonly store: RoomStore;
@@ -184,13 +185,21 @@ export class RoomEngine {
   }
 
   /** Appends a feed event (own seq) to the ring buffer and returns it. */
-  emit<K extends FeedEventType>(type: K, data: FeedData<K>, now: number, cell: number | null = null): Extract<FeedEvent, { type: K }> {
+  emit<K extends FeedEventType>(
+    type: K,
+    data: FeedData<K>,
+    now: number,
+    cell: number | null = null,
+  ): Extract<FeedEvent, { type: K }> {
     const room = this.requireRoom();
     const seq = this.nextSeq();
-    const ev = { type, ...data, seq, ts: now, round: room.currentRound > 0 ? room.currentRound : null } as unknown as Extract<
-      FeedEvent,
-      { type: K }
-    >;
+    const ev = {
+      type,
+      ...data,
+      seq,
+      ts: now,
+      round: room.currentRound > 0 ? room.currentRound : null,
+    } as unknown as Extract<FeedEvent, { type: K }>;
     const playerId = "playerId" in data ? (data.playerId as PlayerId) : null;
     this.store.insertEvent(ev, playerId, cell);
     this.eventCount = (this.eventCount ?? this.store.countEvents() - 1) + 1;
@@ -261,13 +270,15 @@ export class RoomEngine {
     const view = roomView(room, this.termCount());
     const hostId = room.hostId;
     const terms = [...this.terms().values()].map(termView);
-    out.each((pid): ServerMessage => ({
-      t: "room",
-      seq,
-      room: view,
-      ...(pid === hostId ? { terms } : {}),
-      ...(ev ? { ev } : {}),
-    }));
+    out.each(
+      (pid): ServerMessage => ({
+        t: "room",
+        seq,
+        room: view,
+        ...(pid === hostId ? { terms } : {}),
+        ...(ev ? { ev } : {}),
+      }),
+    );
   }
 
   // =====================================================================================================
@@ -301,7 +312,8 @@ export class RoomEngine {
 
   /** Throws pool_too_small if the enabled pool cannot fill one card. */
   checkPool(size: RoomSettings["cardSize"], freeCenter: boolean, enabled: number): void {
-    if (enabled < minPoolSize(size, freeCenter)) throw new AppError("pool_too_small", poolTooSmallMessage(size, freeCenter, enabled));
+    if (enabled < minPoolSize(size, freeCenter))
+      throw new AppError("pool_too_small", poolTooSmallMessage(size, freeCenter, enabled));
   }
 
   leastUsedColor(): string {
@@ -345,7 +357,16 @@ export class RoomEngine {
       if (!signatures.has(cardSignature(cells))) break;
     }
     signatures.add(cardSignature(cells));
-    const card: CardRow = { roundNo: round.no, playerId, seed, cells, marks: 0, bingoAt: null, place: null, line: null };
+    const card: CardRow = {
+      roundNo: round.no,
+      playerId,
+      seed,
+      cells,
+      marks: 0,
+      bingoAt: null,
+      place: null,
+      line: null,
+    };
     this.store.insertCard(card);
     return card;
   }
@@ -368,7 +389,14 @@ export class RoomEngine {
       }
     }
 
-    const round: RoundRow = { no: room.currentRound + 1, startedAt: now, endedAt: null, cardSize: size, freeCenter: free, pool };
+    const round: RoundRow = {
+      no: room.currentRound + 1,
+      startedAt: now,
+      endedAt: null,
+      cardSize: size,
+      freeCenter: free,
+      pool,
+    };
     this.store.insertRound(round);
     room.phase = "playing";
     room.currentRound = round.no;
@@ -382,7 +410,15 @@ export class RoomEngine {
     const terms = this.terms();
     out.each((pid): ServerMessage => {
       const card = this.store.getCard(round.no, pid);
-      return { t: "roundStarted", seq: ev.seq, room: view, round: rv, card: card ? cardView(card, terms) : null, players, ev };
+      return {
+        t: "roundStarted",
+        seq: ev.seq,
+        room: view,
+        round: rv,
+        card: card ? cardView(card, terms) : null,
+        players,
+        ev,
+      };
     });
   }
 
@@ -590,7 +626,17 @@ export class RoomEngine {
         this.store.createSchema();
         for (const t of terms) this.store.insertTerm(t);
         this.store.insertPlayer(
-          { id: hostId, name: name.name, nameKey: name.key, color, emoji, joinedAt: now, lastSeenAt: now, status: "active", online: false },
+          {
+            id: hostId,
+            name: name.name,
+            nameKey: name.key,
+            color,
+            emoji,
+            joinedAt: now,
+            lastSeenAt: now,
+            status: "active",
+            online: false,
+          },
           tokenHash,
         );
         this.room = {
@@ -625,7 +671,14 @@ export class RoomEngine {
       if (!check.ok || keys.has(check.key)) continue; // defaults are unit-tested to be valid and distinct
       keys.add(check.key);
       // Trusted text from the bundled list, stored verbatim (NFKC would turn "…" into "...").
-      rows.push({ id: d.id, text: d.text, key: check.key, source: "default", enabled: !disabled.has(d.id), addedBy: null });
+      rows.push({
+        id: d.id,
+        text: d.text,
+        key: check.key,
+        source: "default",
+        enabled: !disabled.has(d.id),
+        addedBy: null,
+      });
     }
     const custom = input.custom.filter((raw) => normalizeTerm(raw).length > 0);
     if (custom.length > MAX_CUSTOM_TERMS) {
@@ -734,7 +787,8 @@ export class RoomEngine {
     if (queued) {
       // A client may send actions right after `hello` without waiting for `welcome`. Token hashing awaits
       // crypto.subtle (no input gate), so keep such messages and replay them in order once hello is done.
-      if (queued.length >= MAX_QUEUED_DURING_HELLO) closeSocket(ws, CLOSE_CODES.POLICY, "too many messages before welcome");
+      if (queued.length >= MAX_QUEUED_DURING_HELLO)
+        closeSocket(ws, CLOSE_CODES.POLICY, "too many messages before welcome");
       else queued.push(raw);
       return;
     }
@@ -744,7 +798,8 @@ export class RoomEngine {
       return;
     }
     if (!this.limiter.takeGlobal(att.connId, now)) return this.reject(ws, att, now, "rate_limited");
-    if (typeof raw !== "string") return this.reject(ws, att, now, "bad_request", undefined, "Nur Textnachrichten erlaubt.");
+    if (typeof raw !== "string")
+      return this.reject(ws, att, now, "bad_request", undefined, "Nur Textnachrichten erlaubt.");
     if (tooLarge(raw)) return this.reject(ws, att, now, "too_large");
     let json: unknown;
     try {
@@ -764,9 +819,11 @@ export class RoomEngine {
       closeSocket(ws, CLOSE_CODES.TOKEN_INVALID, "hello expected");
       return;
     }
-    if (!parsed.ok) return this.reject(ws, att, now, "bad_request", cid, `Ungültige Nachricht (${parsed.path || "t"}).`);
+    if (!parsed.ok)
+      return this.reject(ws, att, now, "bad_request", cid, `Ungültige Nachricht (${parsed.path || "t"}).`);
     const msg = parsed.value;
-    if (att.role === "player" && now - (att.seenAt ?? att.since) >= SEEN_UPDATE_MS) setAttachment(ws, { ...att, seenAt: now });
+    if (att.role === "player" && now - (att.seenAt ?? att.since) >= SEEN_UPDATE_MS)
+      setAttachment(ws, { ...att, seenAt: now });
     if (!this.limiter.takeFor(att.connId, msg.t, now)) return this.reject(ws, att, now, "rate_limited", cid);
     if (msg.t === "hello") {
       this.helloQueue.set(att.connId, []);
@@ -861,7 +918,14 @@ export class RoomEngine {
     await this.scheduleAlarm(now);
   }
 
-  private reject(ws: WebSocket, att: SocketAttachment, now: number, code: ErrorCode, cid?: string, message?: string): void {
+  private reject(
+    ws: WebSocket,
+    att: SocketAttachment,
+    now: number,
+    code: ErrorCode,
+    cid?: string,
+    message?: string,
+  ): void {
     if (att.role === "pending") {
       closeSocket(ws, CLOSE_CODES.TOKEN_INVALID, "hello expected");
       return;

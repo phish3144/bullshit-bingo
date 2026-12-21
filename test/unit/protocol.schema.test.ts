@@ -86,16 +86,25 @@ describe("HTTP request schemas", () => {
   it("accepts the documented create example and minimal variants", () => {
     expect(parseCreateRoomRequest(create).ok).toBe(true);
     expect(
-      parseCreateRoomRequest({ host: { name: "Anna" }, settings: { cardSize: 3, freeCenter: false }, terms: { disabledDefaults: [], custom: [] } }).ok,
+      parseCreateRoomRequest({
+        host: { name: "Anna" },
+        settings: { cardSize: 3, freeCenter: false },
+        terms: { disabledDefaults: [], custom: [] },
+      }).ok,
     ).toBe(true);
   });
 
   it("rejects broken create requests", () => {
-    expect(parseCreateRoomRequest({ ...create, settings: { ...create.settings, cardSize: 7 } })).toEqual({ ok: false, path: "settings.cardSize" });
+    expect(parseCreateRoomRequest({ ...create, settings: { ...create.settings, cardSize: 7 } })).toEqual({
+      ok: false,
+      path: "settings.cardSize",
+    });
     expect(parseCreateRoomRequest({ ...create, settings: { ...create.settings, maxPlayers: 500 } }).ok).toBe(false);
     expect(parseCreateRoomRequest({ ...create, terms: { disabledDefaults: [] } }).ok).toBe(false);
     expect(parseCreateRoomRequest({ ...create, host: { name: 42 } }).ok).toBe(false);
-    expect(parseCreateRoomRequest({ ...create, terms: { disabledDefaults: [], custom: Array(301).fill("x") } }).ok).toBe(false);
+    expect(
+      parseCreateRoomRequest({ ...create, terms: { disabledDefaults: [], custom: Array(301).fill("x") } }).ok,
+    ).toBe(false);
   });
 
   it("validates join requests", () => {
@@ -109,7 +118,19 @@ describe("HTTP request schemas", () => {
 describe("error codes", () => {
   it("contains every code the server uses", () => {
     expect(ERROR_CODES).toEqual(
-      expect.arrayContaining(["bad_request", "too_large", "forbidden", "not_found", "room_full", "stale_round", "cell_locked", "name_taken", "pool_too_small", "rate_limited", "internal"]),
+      expect.arrayContaining([
+        "bad_request",
+        "too_large",
+        "forbidden",
+        "not_found",
+        "room_full",
+        "stale_round",
+        "cell_locked",
+        "name_taken",
+        "pool_too_small",
+        "rate_limited",
+        "internal",
+      ]),
     );
   });
 });

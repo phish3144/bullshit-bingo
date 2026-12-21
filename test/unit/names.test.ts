@@ -47,7 +47,18 @@ describe("sanitizeText / normalizeName", () => {
 
 describe("validateName", () => {
   it("accepts letters of all scripts, digits, allowed punctuation and emoji", () => {
-    for (const n of ["Kevin", "Anna-Lena", "Dr. Müller", "R2-D2 & C-3PO!", "Ωmega", "李小龙", "Hans_Peter?", "Kevin 🐧", "👍🏽 Daumen", "🇩🇪 Fan"]) {
+    for (const n of [
+      "Kevin",
+      "Anna-Lena",
+      "Dr. Müller",
+      "R2-D2 & C-3PO!",
+      "Ωmega",
+      "李小龙",
+      "Hans_Peter?",
+      "Kevin 🐧",
+      "👍🏽 Daumen",
+      "🇩🇪 Fan",
+    ]) {
       ok(n);
     }
   });

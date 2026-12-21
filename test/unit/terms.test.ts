@@ -30,7 +30,10 @@ describe("termKey", () => {
 
 describe("validateTerm", () => {
   it("normalises like names (without the emoji restriction)", () => {
-    expect(validateTerm("  Das ist ein\u200B   Prio-1-Thema ")).toMatchObject({ ok: true, text: "Das ist ein Prio-1-Thema" });
+    expect(validateTerm("  Das ist ein\u200B   Prio-1-Thema ")).toMatchObject({
+      ok: true,
+      text: "Das ist ein Prio-1-Thema",
+    });
     expect(validateTerm("„Am Ende des Tages …“ ☕")).toMatchObject({ ok: true });
     expect(normalizeTerm("\u202Eabc")).toBe("abc");
     expect(normalizeTerm("Kurz zum Kontext …")).toBe("Kurz zum Kontext ..."); // NFKC; defaults are stored verbatim
@@ -65,7 +68,8 @@ describe("default list", () => {
   });
 
   it("alone satisfies every recommended pool size", () => {
-    for (const size of [3, 4, 5] as const) expect(ACTIVE_DEFAULT_TERMS.length).toBeGreaterThanOrEqual(RECOMMENDED_POOL[size]);
+    for (const size of [3, 4, 5] as const)
+      expect(ACTIVE_DEFAULT_TERMS.length).toBeGreaterThanOrEqual(RECOMMENDED_POOL[size]);
   });
 });
 

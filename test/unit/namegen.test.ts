@@ -20,7 +20,9 @@ describe("generateName", () => {
       for (const [si, stem] of NAME_ADJECTIVE_STEMS.entries()) {
         const expected = `${cap(stem)}${ENDING[animal.genus]} ${animal.name}`;
         // animal index, no alliteration (≥ 0.7), stem index
-        const g = generateName(scripted([(ai + 0.5) / NAME_ANIMALS.length, 0.99, (si + 0.5) / NAME_ADJECTIVE_STEMS.length]));
+        const g = generateName(
+          scripted([(ai + 0.5) / NAME_ANIMALS.length, 0.99, (si + 0.5) / NAME_ADJECTIVE_STEMS.length]),
+        );
         if (expected.length <= MAX_GENERATED_NAME_LENGTH) {
           expect(g).toEqual({ name: expected, emoji: animal.emoji });
           produced++;
@@ -37,7 +39,9 @@ describe("generateName", () => {
     expect("Crossfunktionaler Tintenfisch".length).toBe(29);
     const ai = NAME_ANIMALS.findIndex((a) => a.name === "Tintenfisch");
     const si = NAME_ADJECTIVE_STEMS.indexOf("crossfunktional");
-    const g = generateName(scripted([(ai + 0.5) / NAME_ANIMALS.length, 0.99, (si + 0.5) / NAME_ADJECTIVE_STEMS.length]));
+    const g = generateName(
+      scripted([(ai + 0.5) / NAME_ANIMALS.length, 0.99, (si + 0.5) / NAME_ADJECTIVE_STEMS.length]),
+    );
     expect(g.name).not.toBe("Crossfunktionaler Tintenfisch");
   });
 

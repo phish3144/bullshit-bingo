@@ -48,7 +48,9 @@ export type ClientMessage =
   | { t: "host:start"; cid: string }
   | { t: "host:newRound"; cid: string; settings?: { cardSize?: CardSize; freeCenter?: boolean } }
   | { t: "host:terms"; cid: string; add: string[]; disable: TermId[]; enable: TermId[] }
-  | ({ t: "host:settings"; cid: string } & Partial<Pick<RoomSettings, "title" | "cardSize" | "freeCenter" | "maxPlayers">>)
+  | ({ t: "host:settings"; cid: string } & Partial<
+      Pick<RoomSettings, "title" | "cardSize" | "freeCenter" | "maxPlayers">
+    >)
   | { t: "host:kick"; cid: string; playerId: PlayerId }
   | { t: "host:transfer"; cid: string; playerId: PlayerId }
   | { t: "host:close"; cid: string };

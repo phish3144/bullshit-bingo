@@ -69,12 +69,21 @@ describe("host rights", () => {
     const dup = await host.next("error", (m) => m.cid === "dup");
     expect(dup).toMatchObject({ code: "terms_invalid", message: "„SYNERGIE“ steht schon drin." });
 
-    host.send({ t: "host:terms", cid: "ok", add: ["Das ist ein Prio-1-Thema", ""], disable: ["d001", "d002"], enable: [] });
+    host.send({
+      t: "host:terms",
+      cid: "ok",
+      add: ["Das ist ein Prio-1-Thema", ""],
+      disable: ["d001", "d002"],
+      enable: [],
+    });
     await host.next("ack", (m) => m.cid === "ok");
     const r = await host.next("room");
     expect(r.ev).toMatchObject({ type: "termsChanged", added: 1, disabled: 2, enabled: 0 });
     expect(r.room.termCount).toBe(63);
-    expect(r.terms?.find((t) => t.text === "Das ist ein Prio-1-Thema")).toMatchObject({ source: "custom", enabled: true });
+    expect(r.terms?.find((t) => t.text === "Das ist ein Prio-1-Thema")).toMatchObject({
+      source: "custom",
+      enabled: true,
+    });
     expect(r.terms?.find((t) => t.id === "d001")?.enabled).toBe(false);
     const forAnna = await a.next("room");
     expect(forAnna.terms).toBeUndefined();
@@ -90,7 +99,14 @@ describe("host rights", () => {
 
   it("host:settings updates title, size and max players", async () => {
     const { host } = await roomWithAnna();
-    host.send({ t: "host:settings", cid: "s", title: "  Sprint\u202E Review ", cardSize: 3, freeCenter: false, maxPlayers: 10 });
+    host.send({
+      t: "host:settings",
+      cid: "s",
+      title: "  Sprint\u202E Review ",
+      cardSize: 3,
+      freeCenter: false,
+      maxPlayers: 10,
+    });
     await host.next("ack", (m) => m.cid === "s");
     const r = await host.next("room");
     expect(r.room.settings).toEqual({ title: "Sprint Review", cardSize: 3, freeCenter: false, maxPlayers: 10 });
