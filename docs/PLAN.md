@@ -707,7 +707,7 @@ Protokollnachrichten (`ClientMessage`, `ServerMessage`) liegen als diskriminiert
 | HTTP-Router | **Hono** | Klein, Workers-nativ, Middleware für Validierung und Fehler. Für 5 Routen ginge auch ein eigener Router. |
 | Validierung | **Valibot** | Klein und tree-shakebar; Schemas werden geteilt |
 | Frontend | **Preact + @preact/signals**, eigene CSS-Custom-Properties | Sehr kleines Bundle, React-ähnliches API, Signals passen gut zu WebSocket-Updates. Keine UI-Bibliothek. |
-| Build/Dev | **Vite + `@cloudflare/vite-plugin`** | Ein Dev-Server mit HMR; Worker und DO laufen lokal in `workerd` |
+| Build/Dev | **Vite + `@cloudflare/vite-plugin` 1.x** | Ein Dev-Server mit HMR; Worker und DO laufen lokal in `workerd`. Version 2.x liest keine Wrangler-Konfiguration mehr und verlangt `cloudflare.config.ts`; deshalb bewusst auf 1.x festgelegt (Stand 21.12.2026: 1.72.3). |
 | CLI/Config | **Wrangler** (`wrangler.jsonc`) | Ausgereift, unterstützt vom Vitest-Plugin und von `wrangler-action`. Die neue `cf`-CLI (`cloudflare.config.ts`) war laut Changelog im Nov. 2026 noch RC; später per `cf migrate` umstellbar (Offene Frage 13). |
 | Tests | Vitest, `@cloudflare/vitest-plugin`, Playwright, optional fast-check | §11 |
 | Lint/Format | Biome (alternativ ESLint + Prettier) | Ein Tool, schnell |
@@ -1077,7 +1077,7 @@ Nicht geplant (durch A/B/D ausgeschlossen): Accounts, dauerhafte Team-Listen, gl
 | 10 | Dürfen Spieler (nicht nur der Host) Begriffe ergänzen? | Nein im MVP (Entscheidung A). M2-Option „Vorschlag an Host“ nur bei Bedarf. |
 | 11 | Eigene Karte der anderen sichtbar? | Nein während der Runde, nur Mini-Heatmap; Aufdecken nach Rundenende (M2) |
 | 12 | EU-Jurisdiktion für DOs | Ja, vor dem ersten Deploy festlegen (nachträglich nicht ohne Datenverlust änderbar) |
-| 13 | Wrangler oder neue `cf`-CLI? | Wrangler; nach GA von `cf` neu bewerten (`cf migrate`) |
+| 13 | Wrangler oder neue `cf`-CLI? | Vorerst Wrangler mit Vite-Plugin 1.x. `cf` ist inzwischen 1.2.0 und das Vite-Plugin 2.x setzt darauf; Umstieg per `cf migrate` als eigener Schritt nach M1 |
 | 14 | Ton / Konfetti standardmäßig? | Ton aus, Konfetti an (außer Tarnmodus/`reduced-motion`) |
 | 15 | Sprache | Nur Deutsch im MVP |
 | 16 | Welcher Design-Entwurf? | ✅ Entschieden: Entwurf 2 „Bingohalle“ (Entscheidung E) |
