@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bullshit-Bingo Überblick</title>
-<meta name="claude:search" content="Übersichtsseite zum Projekt Bullshit-Bingo, einem Multi-User-Bingo für Meetings auf Cloudflare. Oben lassen sich drei Designentwürfe live in Handy-Rahmen durchklicken, darunter steht der Architektur- und Konzeptplan kompakt: Sessions, Anzeige, Echtzeit, Namensvergebung, Stack, Kosten, Meilensteine und offene Fragen. Grünes Band, klare Tabellen und eine Architekturgrafik, ähnlich einer Projekt-Landingpage oder einem Design-Review.">
+<meta name="claude:search" content="Übersichtsseite zum Projekt Bullshit-Bingo, einem Multi-User-Bingo für Meetings auf Cloudflare. Oben lassen sich drei Designentwürfe live in Handy-Rahmen durchklicken, es folgen Screenshots der gebauten ersten Version, darunter steht der Architektur- und Konzeptplan kompakt: Sessions, Anzeige, Echtzeit, Namensvergebung, Stack, Kosten, Meilensteine und offene Fragen. Grünes Band, klare Tabellen und eine Architekturgrafik, ähnlich einer Projekt-Landingpage oder einem Design-Review.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -74,6 +74,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .stage iframe{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;transform-origin:0 0}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .note{font-size:14px;color:var(--mut)}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.shots .wide{grid-column:1/-1}
+.shots img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+.shots figure:not(.wide) img{max-width:340px;margin-inline:auto}
+.shots figcaption{text-align:center}
+@media(max-width:640px){.shots{grid-template-columns:minmax(0,1fr)}}
 figure{margin:0}
 figure svg{width:100%;height:auto;display:block}
 figcaption{font-size:15px;color:var(--mut);margin-top:10px;max-width:80ch}
@@ -121,19 +127,36 @@ pre{background:var(--mist);border-radius:12px;padding:16px;margin:0;font:13px/1.
 
 <header class="band hero">
   <div class="in">
-    <div class="meta">Bullshit-Bingo · Stand 21.12.2026 · noch kein App-Code</div>
+    <div class="meta">Bullshit-Bingo · Stand 21.12.2026 · M1 gebaut, noch nicht online</div>
     <h1>Die Bingohalle wird gebaut: Entwurf 2 auf Cloudflare</h1>
-    <p class="lead">Entschieden: Entwurf 2 „Bingohalle“ ist die Basis, mit Pssst-Modus fürs Meeting und Hallen-Anzeige für den Beamer; dazu kommt der Chef-Modus aus Entwurf 1. Technisch läuft jeder Raum in einem eigenen Durable Object, eine Datenbank braucht es nicht. Als Nächstes wird Meilenstein M1 gebaut.</p>
+    <p class="lead">Entschieden: Entwurf 2 „Bingohalle“ ist die Basis, mit Pssst-Modus fürs Meeting und Hallen-Anzeige für den Beamer; dazu kommt der Chef-Modus aus Entwurf 1. Technisch läuft jeder Raum in einem eigenen Durable Object, eine Datenbank braucht es nicht. Meilenstein M1 ist gebaut und getestet, aber noch nicht bei Cloudflare deployt.</p>
     <div class="rail" id="rail" tabindex="0" aria-label="Die drei Entwürfe als Handy-Vorschau"></div>
     <div class="nav-btns" id="navb"><button type="button" id="prev" aria-label="Vorheriger Entwurf">‹</button><button type="button" id="next" aria-label="Nächster Entwurf">›</button></div>
   </div>
 </header>
 
 <nav class="toc" aria-label="Abschnitte"><div class="in scroll">
-  <a href="#entwuerfe">Entwürfe</a><a href="#desktop">Desktop</a><a href="#entscheidungen">Entscheidungen</a><a href="#architektur">Architektur</a><a href="#sessions">Sessions</a><a href="#anzeige">Anzeige</a><a href="#echtzeit">Multi-User</a><a href="#namen">Namen</a><a href="#stack">Stack</a><a href="#kosten">Kosten</a><a href="#meilensteine">Meilensteine</a><a href="#fragen">Offene Fragen</a><a href="#ungeprueft">Ungeprüft</a>
+  <a href="#m1">M1</a><a href="#entwuerfe">Entwürfe</a><a href="#desktop">Desktop</a><a href="#entscheidungen">Entscheidungen</a><a href="#architektur">Architektur</a><a href="#sessions">Sessions</a><a href="#anzeige">Anzeige</a><a href="#echtzeit">Multi-User</a><a href="#namen">Namen</a><a href="#stack">Stack</a><a href="#kosten">Kosten</a><a href="#meilensteine">Meilensteine</a><a href="#fragen">Offene Fragen</a><a href="#ungeprueft">Ungeprüft</a>
 </div></nav>
 
 <main>
+<section class="band alt" id="m1"><div class="in">
+  <h2>M1 ist gebaut: eine Runde mit vier Leuten läuft</h2>
+  <p class="lead">Echte Screenshots der App gegen den lokalen Server mit Worker und Raum-Objekt, vier Browser gleichzeitig. Online ist sie noch nicht; dafür fehlt der Cloudflare-Zugang.</p>
+  <div class="shots">
+    <figure class="wide"><img src="screenshots/m1-desktop-spiel.png" alt="Spielansicht am Desktop: Karte mit B-I-N-G-O-Kugeln, Anzeigetafel mit vier Spielern und Live-Ticker" loading="lazy"><figcaption>Desktop: Karte, Anzeigetafel mit „noch 1“, Live-Ticker</figcaption></figure>
+    <figure><img src="screenshots/m1-mobile-spiel.png" alt="Spielansicht am Handy" loading="lazy"><figcaption>Handy: Spiel</figcaption></figure>
+    <figure><img src="screenshots/m1-mobile-bingo.png" alt="BINGO-Overlay am Handy mit Platz 1" loading="lazy"><figcaption>Eigenes BINGO, Platz 1</figcaption></figure>
+    <figure><img src="screenshots/m1-mobile-pssst.png" alt="Gedämpfte Ansicht im Pssst-Modus" loading="lazy"><figcaption>Pssst-Modus fürs Meeting</figcaption></figure>
+  </div>
+  <div class="facts" style="margin-top:28px">
+    <div><span class="big">161</span><b>Unit- und Worker-Tests</b>Spiellogik, Namen, Begriffe, Protokoll, HTTP, WebSocket, Host-Rechte, Ablauf und Aufräumen.</div>
+    <div><span class="big">3 Browser</span><b>Ende-zu-Ende-Test</b>Beitreten per Link, BINGO kommt bei allen an, Reload behält die Karte, neue Runde mischt neu.</div>
+    <div><span class="big">CI grün</span><b>GitHub Actions</b>Lint, Typen, Tests, Build und E2E bei jedem Push. Der Deploy-Workflow wartet auf Cloudflare-Secrets.</div>
+    <div><span class="big">6,4 : 1</span><b>Kontrast Pink</b>Weiß auf dem abgedunkelten Pink; Schriften Bungee und Inter selbst gehostet.</div>
+  </div>
+</div></section>
+
 <section class="band" id="entwuerfe"><div class="in">
   <h2>Drei Richtungen: tarnen, feiern, aufräumen</h2>
   <p class="lead">Alle drei setzen eure Entscheidungen um: Begriffe beim Erstellen anpassen, nach BINGO weiterspielen mit Platzierung, Live-Feed als soziale Kontrolle, Beitritt nur mit Code und Name.</p>
