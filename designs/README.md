@@ -108,6 +108,8 @@ Drei klickbare Prototypen für dieselbe App, jeweils eine einzige, eigenständig
 
 ## Empfehlung
 
+> **Entschieden am 21.12.2026: Entwurf 2 „Bingohalle“ ist die Basis.** Details und die beim Bauen zu behebenden Schwächen stehen in `docs/PLAN.md`, Entscheidung E. Die folgende Empfehlung des Design-Agenten bleibt zur Nachvollziehbarkeit stehen.
+
 **Entwurf 3 (Clean & Modern) als Basis nehmen und gezielt Elemente aus 1 und 2 übernehmen:**
 
 1. **Aus 3:** Layout, Komponenten, Hell/Dunkel, Diskret-Modus und den Hinweis „Steht auch auf deiner Karte“. Diese Basis ist am besten lesbar, am robustesten auf kleinen Displays und am wartbarsten.

@@ -18,7 +18,7 @@
 | Frontend | Preact + Signals + Vite, `@cloudflare/vite-plugin` für lokale Entwicklung |
 | Tests | Vitest (Unit) + `@cloudflare/vitest-plugin` (DO-Integration) + Playwright (3 Browser parallel) |
 | Kosten | Workers **Free** Plan reicht für 10–30 Personen mit großem Puffer (§13) |
-| Entscheidungen A–D | A: Standardliste + pro Raum · B: Weiterspielen + Platzierung · C: Ehrensystem + Live-Feed · D: Offen per Link/Code |
+| Entscheidungen A–E | A: Standardliste + pro Raum · B: Weiterspielen + Platzierung · C: Ehrensystem + Live-Feed · D: Offen per Link/Code · E: Design „Bingohalle“ (Entwurf 2) |
 
 ---
 
@@ -37,7 +37,7 @@ Kolleginnen und Kollegen öffnen während eines (Video-)Meetings die App. Jede P
 
 ---
 
-## 2. Entscheidungen A–D (vom Nutzer entschieden)
+## 2. Entscheidungen A–E (vom Nutzer entschieden)
 
 ### Entscheidung A: Begriffspool – ✅ **Standardliste + pro Raum**
 
@@ -76,6 +76,19 @@ Verworfen:
 Verworfen:
 - *Cloudflare Access* (Firmen-SSO) – schließt externe Meeting-Gäste aus und erfordert Zero-Trust-Setup.
 - *Raum-Passwort* – zusätzliche Hürde, die beim Teilen im Meeting-Chat ohnehin mitgeteilt würde. Ein langer Code im Link leistet dasselbe.
+
+### Entscheidung E: Design – ✅ **Entwurf 2 „Bingohalle“**
+
+- Basis ist `designs/entwurf-2-bingohalle.html`: Neon-Schild, B-I-N-G-O-Kugeln über der Karte, Stempel beim Markieren, LED-Anzeigetafel mit „NOCH 1!“, Live-Ticker und eine laute BINGO-Feier.
+- Der **Pssst-Modus** des Entwurfs ist der Tarnmodus aus §4.5. Er gehört schon in **M1**, weil die Bingohalle im Video-Call sonst auffällt. Die Wahl wird pro Gerät gespeichert.
+- Die **Hallen-Anzeige** des Entwurfs wird die TV-/Beamer-Ansicht aus §4.6 (M2).
+- Übernommen aus den anderen Entwürfen: der **Chef-Modus** aus Entwurf 1 als Boss-Taste (M2) und der Hinweis **„Steht auch auf deiner Karte“** aus Entwurf 3 (M2, §4.3).
+- Beim Umsetzen zu beheben (aus `designs/README.md`):
+  - Kontrast: Weiß auf dem pinken Stempel liegt nur bei ~4,6:1. Das Pink abdunkeln, bis der Abstand zu AA deutlich ist.
+  - Schrift: Statt „Arial Black/Impact“ eine Display-Schrift **selbst hosten** (die CSP in §10 erlaubt nur `'self'`); auf den Feldern bleibt eine gut lesbare fette Textschrift.
+  - Effekt-Budget: nur `transform` und `opacity` animieren, Glow-Schatten statisch lassen, alle Effekte unter `prefers-reduced-motion` und im Pssst-Modus aus. Auf einem schwachen Android-Gerät prüfen.
+  - Raum-Code im Design von 4 Buchstaben auf das Format aus §3.2 (`K7MQ-4XZP`) umstellen.
+- Nicht gewählt: Entwurf 1 „Corporate Camouflage“ und Entwurf 3 „Clean & Modern“ (Empfehlung des Design-Agenten).
 
 ---
 
@@ -1021,9 +1034,9 @@ Bei Überschreitung schlagen DO-Operationen mit Fehler fehl (keine Kosten). Der 
 - Host: Kick, Übertragen, Auto-Übergabe, Raum schließen
 - Rate-Limits (Binding + DO), Origin-Check, Größenlimit, Unicode-Bereinigung, `_headers`
 - Alarm-Cleanup (24 h / 7 d), EU-Jurisdiktion
-- Tarnmodus (Basis: keine Animationen, gedeckte Farben)
+- Pssst-Modus (= Tarnmodus): keine Animationen, gedeckte Farben, BINGO nur als kleines Banner
 - Tests: Unit komplett, DO-Integration (Kernflows), 1 Playwright-Test mit 3 Browsern; CI + Deploy auf `workers.dev`
-- Umsetzung des gewählten Designs aus `designs/`
+- Design: Entwurf 2 „Bingohalle“ inkl. der Korrekturen aus Entscheidung E
 
 ### M2 – Komfort & Show
 
@@ -1067,7 +1080,7 @@ Nicht geplant (durch A/B/D ausgeschlossen): Accounts, dauerhafte Team-Listen, gl
 | 13 | Wrangler oder neue `cf`-CLI? | Wrangler; nach GA von `cf` neu bewerten (`cf migrate`) |
 | 14 | Ton / Konfetti standardmäßig? | Ton aus, Konfetti an (außer Tarnmodus/`reduced-motion`) |
 | 15 | Sprache | Nur Deutsch im MVP |
-| 16 | Welcher Design-Entwurf? | Offen, wird aus `designs/` gewählt. Der Plan ist design-neutral (CSS-Tokens). |
+| 16 | Welcher Design-Entwurf? | ✅ Entschieden: Entwurf 2 „Bingohalle“ (Entscheidung E) |
 | 17 | Max. Länge eines Begriffs | 48 Zeichen (passt auf 5×5 am Handy) |
 | 18 | Automatische Bingo-Erkennung oder „BINGO!“-Knopf? | Automatisch. Ein optionaler „BINGO rufen“-Knopf als reiner Spaß-Effekt ist möglich (M3). |
 

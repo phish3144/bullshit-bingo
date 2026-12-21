@@ -57,6 +57,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .alt{background:var(--mist)}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
+.grid5{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}
 .alt .card{border-color:transparent}
 .card ul{margin:6px 0 0;padding-left:20px}
@@ -121,8 +122,8 @@ pre{background:var(--mist);border-radius:12px;padding:16px;margin:0;font:13px/1.
 <header class="band hero">
   <div class="in">
     <div class="meta">Bullshit-Bingo · Stand 21.12.2026 · noch kein App-Code</div>
-    <h1>Drei Entwürfe zum Durchklicken, ein Plan für Cloudflare</h1>
-    <p class="lead">Empfehlung: Entwurf 3 als Basis, dazu die Beamer-Anzeige aus Entwurf 2 und der Chef-Modus aus Entwurf 1. Technisch läuft jeder Raum in einem eigenen Durable Object, eine Datenbank braucht es nicht. Offen ist nur noch, welcher Entwurf es wird.</p>
+    <h1>Die Bingohalle wird gebaut: Entwurf 2 auf Cloudflare</h1>
+    <p class="lead">Entschieden: Entwurf 2 „Bingohalle“ ist die Basis, mit Pssst-Modus fürs Meeting und Hallen-Anzeige für den Beamer; dazu kommt der Chef-Modus aus Entwurf 1. Technisch läuft jeder Raum in einem eigenen Durable Object, eine Datenbank braucht es nicht. Als Nächstes wird Meilenstein M1 gebaut.</p>
     <div class="rail" id="rail" tabindex="0" aria-label="Die drei Entwürfe als Handy-Vorschau"></div>
     <div class="nav-btns" id="navb"><button type="button" id="prev" aria-label="Vorheriger Entwurf">‹</button><button type="button" id="next" aria-label="Nächster Entwurf">›</button></div>
   </div>
@@ -148,8 +149,8 @@ pre{background:var(--mist);border-radius:12px;padding:16px;margin:0;font:13px/1.
 </div></section>
 
 <section class="band" id="entscheidungen"><div class="in">
-  <h2>Eure vier Entscheidungen stehen fest</h2>
-  <div class="grid4" id="dec"></div>
+  <h2>Eure fünf Entscheidungen stehen fest</h2>
+  <div class="grid5" id="dec"></div>
 </div></section>
 
 <section class="band alt" id="architektur"><div class="in">
@@ -297,8 +298,8 @@ const D=[
   idea:'Neon-Schild mit Lauflichtern, B-I-N-G-O-Kugeln über der Karte, dicke pinke Stempel und eine LED-Tafel mit blinkendem „NOCH 1!“. Bei BINGO fallen die Kugeln ins Bild.',
   plus:['Größter Spaßfaktor, lauteste Feier','Hallen-Anzeige für Beamer und Screen-Share','Pssst-Modus schaltet alle Effekte ab'],
   minus:['Fällt im Call ohne Pssst-Modus auf','Viele Effekte, auf schwachen Geräten langsam','Weiß auf Pink nur knapp über der Kontrastgrenze'],
-  states:[['Start',''],['Begriffe','begriffe'],['Spiel','spiel'],['BINGO','bingo'],['Beamer','beamer']]},
- {file:'entwurf-3-clean-modern.html',name:'Clean & Modern',short:'Ruhiges App-Design, hell und dunkel.',rec:true,
+  states:[['Start',''],['Begriffe','begriffe'],['Spiel','spiel'],['BINGO','bingo'],['Beamer','beamer']],rec:true},
+ {file:'entwurf-3-clean-modern.html',name:'Clean & Modern',short:'Ruhiges App-Design, hell und dunkel.',
   idea:'Mobile-first mit Hell-, Dunkel- und Diskret-Modus (Tab-Titel „Notizen“). BINGO erscheint als Bottom-Sheet mit Podium.',
   plus:['Am besten lesbar, robust auf dem Handy','Hinweis, wenn jemand einen Begriff markiert, der auch auf deiner Karte steht','Farben zentral, andere Looks später als Skin'],
   minus:['Wenig Eigencharakter, Humor nur im Text','BINGO-Moment eher leise','Mobil steht die Mitspielerliste unter Karte und Feed'],
@@ -309,7 +310,7 @@ const frame=(file,hash,w,h)=>{const f=document.createElement('iframe');f.src=fil
 
 // Hero: phones
 const rail=$('#rail');
-rail.innerHTML=D.map((d,i)=>`<div class="dev" data-i="${i}"><div class="ph" id="ph${i}"></div><h3>${i+1}. ${esc(d.name)}</h3><p>${esc(d.short)}${d.rec?' Empfohlen.':''}</p><div class="chips" role="group" aria-label="Zustand ${esc(d.name)}">${d.states.map(([l,h],k)=>`<button type="button" data-i="${i}" data-h="${h}" aria-pressed="${k===2}">${esc(l)}</button>`).join('')}</div></div>`).join('');
+rail.innerHTML=D.map((d,i)=>`<div class="dev" data-i="${i}"><div class="ph" id="ph${i}"></div><h3>${i+1}. ${esc(d.name)}</h3><p>${esc(d.short)}${d.rec?' Gewählt.':''}</p><div class="chips" role="group" aria-label="Zustand ${esc(d.name)}">${d.states.map(([l,h],k)=>`<button type="button" data-i="${i}" data-h="${h}" aria-pressed="${k===2}">${esc(l)}</button>`).join('')}</div></div>`).join('');
 const setPhone=(i,h)=>{const ph=$('#ph'+i);ph.replaceChildren(frame(D[i].file,h,390,780));fitPhone(ph)};
 const fitPhone=ph=>ph.style.setProperty('--s',ph.clientWidth/390);
 D.forEach((d,i)=>setPhone(i,'spiel'));
@@ -322,10 +323,10 @@ const railObs=new ResizeObserver(()=>{document.querySelectorAll('.ph').forEach(f
 railObs.observe(rail);
 
 // Comparison
-$('#cmp').innerHTML=D.map((d,i)=>`<div class="card${d.rec?' pick':''}"><h3>${i+1}. ${esc(d.name)}</h3><p>${esc(d.idea)}</p><div class="lbl">Stärken</div><ul class="plus">${d.plus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="lbl">Schwächen</div><ul class="minus">${d.minus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.rec?'<div class="lbl r">Empfehlung des Design-Agenten: als Basis nehmen, Hallen-Anzeige aus 2 und Chef-Modus aus 1 dazu.</div>':''}</div>`).join('');
+$('#cmp').innerHTML=D.map((d,i)=>`<div class="card${d.rec?' pick':''}"><h3>${i+1}. ${esc(d.name)}</h3><p>${esc(d.idea)}</p><div class="lbl">Stärken</div><ul class="plus">${d.plus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="lbl">Schwächen</div><ul class="minus">${d.minus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.rec?'<div class="lbl r">Gewählt. Beim Bauen: Pink abdunkeln für mehr Kontrast, Display-Schrift selbst hosten, nur leichte Animationen; der Pssst-Modus kommt schon in M1.</div>':''}</div>`).join('');
 
 // Desktop stage
-let cur={d:2,h:'spiel'};
+let cur={d:1,h:'spiel'};
 const stage=$('#stage');
 const drawSeg=()=>{
   $('#dsel').innerHTML=D.map((d,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===cur.d}">${i+1}. ${esc(d.name)}</button>`).join('');
@@ -343,7 +344,8 @@ const DEC=[
  ['A','Begriffe','Standardliste + eigene pro Raum','Die App bringt rund 64 deutsche Floskeln mit. Der Host wählt beim Erstellen ab und ergänzt eigene, später wirksam ab der nächsten Runde.','Verworfen: dauerhafte Team-Listen (bräuchte Login und Datenbank), nur feste Liste, Live-Vorschläge.'],
  ['B','Bei BINGO','Weiterspielen mit Platzierung','Alle sehen die Ansage, die Runde läuft weiter, es folgen Platz 2, 3 und so weiter, bis der Host eine neue Runde startet.','Verworfen: Runde endet für alle, Highscore über Meetings hinweg.'],
  ['C','Abhaken','Ehrensystem mit Live-Feed','Jede Person markiert selbst; jede Markierung und Rücknahme steht für alle sichtbar im Feed.','Verworfen: Bestätigung durch zwei Spieler (bremst, nicht jeder hat jeden Begriff), reines Ehrensystem ohne Feed.'],
- ['D','Zugang','Offen per Link oder Code','Kein Login, kein Passwort. Ausgleich: schwer zu erratende Codes, Rate-Limits, Kick durch den Host, in M2 „Raum sperren“.','Verworfen: Cloudflare Access (sperrt externe Gäste aus), Raum-Passwort.']];
+ ['D','Zugang','Offen per Link oder Code','Kein Login, kein Passwort. Ausgleich: schwer zu erratende Codes, Rate-Limits, Kick durch den Host, in M2 „Raum sperren“.','Verworfen: Cloudflare Access (sperrt externe Gäste aus), Raum-Passwort.'],
+ ['E','Design','Entwurf 2 „Bingohalle“','Neon, Kugeln, Stempel und laute Feier. Der Pssst-Modus kommt schon in M1, die Hallen-Anzeige wird in M2 die Beamer-Ansicht.','Nicht gewählt: Entwurf 1 und 3. Übernommen werden trotzdem der Chef-Modus aus 1 und der Hinweis „Steht auch auf deiner Karte“ aus 3.']];
 $('#dec').innerHTML=DEC.map(([k,t,v,why,no])=>`<div class="card dec"><span class="k">${k} · ${esc(t)}</span><b>${esc(v)}</b><p style="margin:0">${esc(why)}</p><p class="no">${esc(no)}</p></div>`).join('');
 
 // Lifecycle
@@ -384,13 +386,13 @@ const BAR=[['DO-Requests',16,'~16 %'],['DO-Laufzeit (Objekt nie schlafend)',11,'
 $('#bars').innerHTML=BAR.map(([l,v,t])=>`<div class="bar"><span>${esc(l)}</span><span class="t"><i style="width:${v}%"></i></span><span>${esc(t)}</span></div>`).join('');
 
 // Milestones
-const MS=[['M1 · MVP','Ein Meeting ist spielbar',['Raum erstellen mit Begriffs-Editor und Kartengröße 3, 4 oder 5','Beitreten per Link oder Code, Namensregeln, Token','Lobby, Runden, Markieren, Live-Feed, Fortschritt, Mini-Heatmap','Bingo-Prüfung auf dem Server, Platzierungen, Ansage für alle','Reconnect, mehrere Tabs, Host-Rechte und -Übergabe','Rate-Limits, Aufräumen nach 24 h, EU-Speicherort','Tarnmodus (Basis), gewähltes Design','Tests und automatisches Deploy']],
+const MS=[['M1 · MVP','Ein Meeting ist spielbar',['Raum erstellen mit Begriffs-Editor und Kartengröße 3, 4 oder 5','Beitreten per Link oder Code, Namensregeln, Token','Lobby, Runden, Markieren, Live-Feed, Fortschritt, Mini-Heatmap','Bingo-Prüfung auf dem Server, Platzierungen, Ansage für alle','Reconnect, mehrere Tabs, Host-Rechte und -Übergabe','Rate-Limits, Aufräumen nach 24 h, EU-Speicherort','Pssst-Modus und das Design der Bingohalle','Tests und automatisches Deploy']],
  ['M2 · Komfort & Show','Für Beamer und Fortgeschrittene',['Beamer-Ansicht mit QR-Code','Umbenennen und Emoji im Spiel','Daumen-hoch im Feed, Hinweis „steht auch auf deiner Karte“','Karten aufdecken nach Rundenende, Rangliste im Raum','Raum sperren, auf anderem Gerät fortsetzen','Boss-Taste, Offline-Warteschlange','Vorschau-Deploys pro Pull Request']],
  ['M3 · Extras','Wenn es Spaß macht',['Gewinnmodi: 2 Linien, volle Karte, Ecken','Sound und Vibration auf Wunsch','Themen-Listen (Agile, Vertrieb, IT-Betrieb), Englisch','Ergebnis als Bild teilen','Weitere Entwürfe als umschaltbare Skins']]];
 $('#ms').innerHTML=MS.map(([h,s,l])=>`<div class="card"><h3>${esc(h)}</h3><p class="note">${esc(s)}</p><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
 
 // Open questions
-const OQ=[['Domain','zum Start workers.dev, eigene Domain optional in M2'],['Lebensdauer eines Raums','24 h nach letzter Aktivität, höchstens 7 Tage'],['Spieler pro Raum','50, einstellbar bis 100'],['Wer startet neue Runden?','nur der Host; ist er weg, Übergabe nach 90 s'],['Standardkarte und Freifeld','5 × 5, Freifeld in der Mitte (Text aus dem Design)'],['Startet Runde 1 automatisch?','nein, Lobby und Klick des Hosts'],['Zählen weitere Linien nach dem ersten Bingo?','nein, nur die erste (andere Modi in M3)'],['Zurücknehmen nach Bingo','erlaubt, außer Felder der Gewinnlinie'],['Rücknahmen im Feed zeigen?','ja, durchgestrichen'],['Dürfen alle Begriffe ergänzen?','nein, nur der Host; „Vorschlag an Host“ in M2 bei Bedarf'],['Karten der anderen sichtbar?','nein während der Runde, nur Heatmap; Aufdecken in M2'],['Daten in der EU halten?','ja, vor dem ersten Deploy festlegen (später nicht ohne Datenverlust änderbar)'],['Wrangler oder neue cf-CLI?','Wrangler; cf nach dem stabilen Release neu bewerten'],['Ton und Konfetti?','Ton aus, Konfetti an (außer Tarnmodus und reduzierter Bewegung)'],['Sprache','nur Deutsch im MVP'],['Welcher Entwurf?','offen, eure Wahl'],['Maximale Länge eines Begriffs','48 Zeichen, passt auf 5 × 5 am Handy'],['Bingo automatisch erkennen oder Knopf drücken?','automatisch; ein „BINGO rufen“-Knopf als Spaß in M3']];
+const OQ=[['Domain','zum Start workers.dev, eigene Domain optional in M2'],['Lebensdauer eines Raums','24 h nach letzter Aktivität, höchstens 7 Tage'],['Spieler pro Raum','50, einstellbar bis 100'],['Wer startet neue Runden?','nur der Host; ist er weg, Übergabe nach 90 s'],['Standardkarte und Freifeld','5 × 5, Freifeld in der Mitte (Text aus dem Design)'],['Startet Runde 1 automatisch?','nein, Lobby und Klick des Hosts'],['Zählen weitere Linien nach dem ersten Bingo?','nein, nur die erste (andere Modi in M3)'],['Zurücknehmen nach Bingo','erlaubt, außer Felder der Gewinnlinie'],['Rücknahmen im Feed zeigen?','ja, durchgestrichen'],['Dürfen alle Begriffe ergänzen?','nein, nur der Host; „Vorschlag an Host“ in M2 bei Bedarf'],['Karten der anderen sichtbar?','nein während der Runde, nur Heatmap; Aufdecken in M2'],['Daten in der EU halten?','ja, vor dem ersten Deploy festlegen (später nicht ohne Datenverlust änderbar)'],['Wrangler oder neue cf-CLI?','Wrangler; cf nach dem stabilen Release neu bewerten'],['Ton und Konfetti?','Ton aus, Konfetti an (außer Tarnmodus und reduzierter Bewegung)'],['Sprache','nur Deutsch im MVP'],['Welcher Entwurf?','entschieden: Entwurf 2 „Bingohalle“'],['Maximale Länge eines Begriffs','48 Zeichen, passt auf 5 × 5 am Handy'],['Bingo automatisch erkennen oder Knopf drücken?','automatisch; ein „BINGO rufen“-Knopf als Spaß in M3']];
 $('#oq').innerHTML=OQ.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
 
 // Unverified
