@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bullshit-Bingo Überblick</title>
+<meta name="claude:search" content="Übersichtsseite zum Projekt Bullshit-Bingo, einem Multi-User-Bingo für Meetings auf Cloudflare. Oben lassen sich drei Designentwürfe live in Handy-Rahmen durchklicken, darunter steht der Architektur- und Konzeptplan kompakt: Sessions, Anzeige, Echtzeit, Namensvergebung, Stack, Kosten, Meilensteine und offene Fragen. Grünes Band, klare Tabellen und eine Architekturgrafik, ähnlich einer Projekt-Landingpage oder einem Design-Review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e6f2eb);--mut:light-dark(#4a5058,#9db3a6);
+--line:light-dark(#dde5e0,#1c3327);--mist:light-dark(#eafaf2,#0b1e14);--acc:light-dark(#00a862,#2fd98a);
+--band:light-dark(#00a862,#0c4a2d);--bink:light-dark(#0b0b10,#eafaf2);--chip:light-dark(#fff,#123a26);--bad:light-dark(#b4234a,#ff8aa6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:22ch}
+h2{font-size:clamp(26px,3.2vw,38px);max-width:30ch;margin-bottom:14px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-underline-offset:3px}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin-inline:auto}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mut)}
+.hero{background:var(--band);color:var(--bink);padding-bottom:28px}
+.hero .lead{color:var(--bink);opacity:.86;margin-top:14px}
+.meta{font-size:14px;margin-bottom:18px;opacity:.85}
+.rail{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 4px 8px;scrollbar-width:thin}
+.rail::before,.rail::after{content:"";flex:1 0 0}
+.dev{flex:none;scroll-snap-align:center;width:min(300px,76vw)}
+.ph{position:relative;aspect-ratio:390/780;border-radius:34px;border:9px solid #0b0b10;background:#0b0b10;overflow:hidden;box-shadow:0 22px 40px -18px rgba(0,0,0,.55)}
+.ph iframe{position:absolute;left:0;top:0;width:390px;height:780px;border:0;transform-origin:0 0;transform:scale(var(--s,.77));background:#fff}
+.dev h3{margin:14px 0 2px;font-size:20px}
+.dev p{font-size:14px;margin:0 0 8px;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.seg button{font:500 14px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.hero .chips button{border-color:rgba(11,11,16,.35)}
+:root[data-theme=dark] .hero .chips button{border-color:rgba(234,250,242,.35)}
+.chips button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--bink);color:var(--band);border-color:var(--bink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero button:focus-visible{outline-color:var(--bink)}
+.nav-btns{display:none;gap:8px;justify-content:center;margin-top:10px}
+.nav-btns.on{display:flex}
+.nav-btns button{font:600 15px Inter,system-ui,sans-serif;min-width:44px;min-height:44px;border-radius:22px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;padding:0 16px}
+.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.toc .in{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);max-width:none}
+.toc a{flex:none;text-decoration:none;font-size:14px;font-weight:500;padding:12px 12px;border-radius:8px;color:var(--mut)}
+.toc a:hover{color:var(--ink);background:var(--mist)}
+@media(max-width:900px){.toc{position:static}}
+.alt{background:var(--mist)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}
+.alt .card{border-color:transparent}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin-bottom:4px}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 2px}
+.pick{border:2px solid var(--acc)}
+.pick .lbl.r{color:var(--acc)}
+.minus li::marker{color:var(--bad)}
+.plus li::marker{color:var(--acc)}
+.dec b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:21px;line-height:1.15;margin:2px 0 8px}
+.dec .k{font-size:13px;font-weight:600;color:var(--acc)}
+.dec .no{font-size:14px;color:var(--mut);margin:10px 0 0}
+.stage{position:relative;width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.stage iframe{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;transform-origin:0 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.note{font-size:14px;color:var(--mut)}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:15px;color:var(--mut);margin-top:10px;max-width:80ch}
+.steps{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:18px 0 26px;padding:0}
+.steps li{flex:1 1 150px;background:var(--bg);border-radius:12px;padding:14px 16px;border-top:4px solid var(--line)}
+.steps li.hot{border-top-color:var(--acc)}
+.steps b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;margin-bottom:2px}
+.steps span{font-size:14px;color:var(--mut)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px 28px}
+.facts div{border-top:1px solid var(--line);padding-top:10px}
+.facts b{display:block;margin-bottom:2px}
+.facts .big{font-family:"Space Grotesk",Inter,sans-serif;font-size:28px;color:var(--acc);display:block;line-height:1.1}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td code{font-size:13px}
+.ok{color:var(--acc);font-weight:600}.no2{color:var(--bad);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+.flow{list-style:none;margin:14px 0 28px;padding:0;display:grid;gap:8px}
+.flow li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.flow li b{font-family:"Space Grotesk",Inter,sans-serif;color:var(--acc)}
+@media(max-width:520px){.flow li{grid-template-columns:1fr;gap:2px}}
+pre{background:var(--mist);border-radius:12px;padding:16px;margin:0;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.alt pre{background:var(--bg)}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin:18px 0 6px}
+.codehead button,.gen button{font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.gen{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:16px 0 22px;padding:18px 20px;background:var(--bg);border-radius:14px}
+.gen output{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(22px,3vw,30px);font-weight:700;flex:1 1 220px}
+.bars{display:grid;gap:14px;margin:18px 0 10px}
+.bar{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 64px;gap:14px;align-items:center}
+.bar .t{height:26px;background:var(--mist);border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--acc);min-width:3px}
+.bar span:last-child{font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;text-align:right}
+@media(max-width:560px){.bar{grid-template-columns:1fr 56px}.bar .t{grid-column:1/-1;grid-row:2}}
+.ms h3{font-size:22px}
+.ms .card:first-child{border:2px solid var(--acc)}
+.foot{border-top:1px solid var(--line);font-size:15px;color:var(--mut)}
+.foot p{max-width:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="in">
+    <div class="meta">Bullshit-Bingo · Stand 21.12.2026 · noch kein App-Code</div>
+    <h1>Drei Entwürfe zum Durchklicken, ein Plan für Cloudflare</h1>
+    <p class="lead">Empfehlung: Entwurf 3 als Basis, dazu die Beamer-Anzeige aus Entwurf 2 und der Chef-Modus aus Entwurf 1. Technisch läuft jeder Raum in einem eigenen Durable Object, eine Datenbank braucht es nicht. Offen ist nur noch, welcher Entwurf es wird.</p>
+    <div class="rail" id="rail" tabindex="0" aria-label="Die drei Entwürfe als Handy-Vorschau"></div>
+    <div class="nav-btns" id="navb"><button type="button" id="prev" aria-label="Vorheriger Entwurf">‹</button><button type="button" id="next" aria-label="Nächster Entwurf">›</button></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Abschnitte"><div class="in scroll">
+  <a href="#entwuerfe">Entwürfe</a><a href="#desktop">Desktop</a><a href="#entscheidungen">Entscheidungen</a><a href="#architektur">Architektur</a><a href="#sessions">Sessions</a><a href="#anzeige">Anzeige</a><a href="#echtzeit">Multi-User</a><a href="#namen">Namen</a><a href="#stack">Stack</a><a href="#kosten">Kosten</a><a href="#meilensteine">Meilensteine</a><a href="#fragen">Offene Fragen</a><a href="#ungeprueft">Ungeprüft</a>
+</div></nav>
+
+<main>
+<section class="band" id="entwuerfe"><div class="in">
+  <h2>Drei Richtungen: tarnen, feiern, aufräumen</h2>
+  <p class="lead">Alle drei setzen eure Entscheidungen um: Begriffe beim Erstellen anpassen, nach BINGO weiterspielen mit Platzierung, Live-Feed als soziale Kontrolle, Beitritt nur mit Code und Name.</p>
+  <div class="grid3" id="cmp"></div>
+</div></section>
+
+<section class="band alt" id="desktop"><div class="in">
+  <h2>Am Desktop: Karte links, Mitspieler und Feed rechts</h2>
+  <div class="seg" id="dsel" role="group" aria-label="Entwurf wählen"></div>
+  <div class="seg" id="ssel" role="group" aria-label="Zustand wählen"></div>
+  <div class="stage" id="stage"></div>
+  <p class="note" style="margin-top:10px">Live-Prototyp in 1280 × 800, verkleinert. Die Mitspieler sind simuliert. Am Handy ist die Vorschau oben lesbarer.</p>
+</div></section>
+
+<section class="band" id="entscheidungen"><div class="in">
+  <h2>Eure vier Entscheidungen stehen fest</h2>
+  <div class="grid4" id="dec"></div>
+</div></section>
+
+<section class="band alt" id="architektur"><div class="in">
+  <h2>Ein Durable Object pro Raum, keine Datenbank</h2>
+  <figure>
+    <div class="scroll"><svg viewBox="0 0 960 380" role="img" aria-label="Browser laden die Seite aus den Static Assets und sprechen per HTTP und WebSocket mit dem Worker; der Worker leitet jeden Raum-Code an genau ein Durable Object weiter, das Zustand in SQLite hält und an alle Sockets sendet." style="min-width:640px;color:var(--ink)">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g font-family="Inter,system-ui,sans-serif" font-size="13" fill="currentColor">
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="20" y="70" width="170" height="56" rx="10"/><rect x="20" y="150" width="170" height="56" rx="10"/><rect x="20" y="230" width="170" height="56" rx="10"/>
+          <rect x="330" y="20" width="230" height="62" rx="10"/>
+          <rect x="330" y="150" width="230" height="92" rx="10"/>
+          <rect x="690" y="40" width="250" height="210" rx="12" stroke="var(--acc)" stroke-width="3"/>
+          <rect x="710" y="296" width="210" height="52" rx="10" stroke-dasharray="5 5" opacity=".55"/>
+          <line x1="190" y1="90" x2="328" y2="54" marker-end="url(#ar)"/>
+          <line x1="190" y1="104" x2="328" y2="180" marker-start="url(#ar)" marker-end="url(#ar)"/>
+          <line x1="190" y1="178" x2="328" y2="196" marker-start="url(#ar)" marker-end="url(#ar)"/>
+          <line x1="190" y1="252" x2="328" y2="212" marker-start="url(#ar)" marker-end="url(#ar)"/>
+          <line x1="560" y1="190" x2="688" y2="160" marker-start="url(#ar)" marker-end="url(#ar)" stroke="var(--acc)" stroke-width="2.5"/>
+          <line x1="560" y1="225" x2="708" y2="318" marker-end="url(#ar)" opacity=".55"/>
+        </g>
+        <text x="36" y="95" font-weight="600">Browser · Anna</text><text x="36" y="114" opacity=".7">eigene Karte</text>
+        <text x="36" y="175" font-weight="600">Browser · Ben</text><text x="36" y="194" opacity=".7">eigene Karte</text>
+        <text x="36" y="255" font-weight="600">Browser · Kevin</text><text x="36" y="274" opacity=".7">eigene Karte</text>
+        <text x="346" y="46" font-weight="600">Static Assets</text><text x="346" y="66" opacity=".7">HTML, JS, CSS · kostenlos</text>
+        <text x="346" y="176" font-weight="600">Worker (Hono)</text><text x="346" y="196" opacity=".7">routet, Rate-Limit pro IP,</text><text x="346" y="214" opacity=".7">Origin-Check, Validierung</text>
+        <text x="708" y="68" font-weight="700" font-size="15">RoomDO „K7MQ4XZP“</text>
+        <text x="708" y="96">SQLite: Spieler, Begriffe,</text><text x="708" y="114">Runden, Karten, Markierungen,</text><text x="708" y="132">Feed (letzte 200 Ereignisse)</text>
+        <text x="708" y="162">WebSockets mit Hibernation</text><text x="708" y="180" opacity=".7">sendet jedes Ereignis an alle</text>
+        <text x="708" y="210">Alarm: Ablauf nach 24 h,</text><text x="708" y="228" opacity=".7">Host-Übergabe nach 90 s</text>
+        <text x="726" y="320" opacity=".7">RoomDO „Q9TR2HXW“</text><text x="726" y="338" opacity=".7">anderer Raum, getrennt</text>
+        <text x="212" y="58" opacity=".8">Seite laden</text>
+        <text x="200" y="312" opacity=".8">/api und WebSocket, beide Richtungen</text>
+        <text x="568" y="146" fill="var(--acc)" font-weight="600">getByName(code)</text>
+      </g>
+    </svg></div>
+    <figcaption>Jeder Raum-Code führt zu genau einem Durable Object. Es verarbeitet alle Nachrichten nacheinander und ist damit die einzige Wahrheit über Karten, Markierungen und Platzierungen. Der Worker leitet nur weiter. Läuft im Raum nichts, schläft das Objekt, die Verbindungen bleiben offen.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="sessions"><div class="in">
+  <h2>Ein Raum ist ein Meeting und verfällt nach 24 Stunden ohne Aktivität</h2>
+  <ol class="steps" id="steps"></ol>
+  <div class="facts">
+    <div><span class="big">K7MQ-4XZP</span><b>Raum-Code</b>8 Zeichen ohne Verwechsler (kein 0/O, 1/I/L), rund 850 Milliarden Möglichkeiten. Link: <code>/r/K7MQ4XZP</code>.</div>
+    <div><span class="big">Token</span><b>Wiedererkennung</b>Nach Reload, Handy-Sperre oder Funkloch verbindet der Browser neu und bekommt dieselbe Karte mit denselben Markierungen zurück.</div>
+    <div><span class="big">90 s</span><b>Host-Übergabe</b>Ist der Host so lange offline, wird die am längsten anwesende Person Host. Nur der Host startet Runden und pflegt Begriffe.</div>
+    <div><span class="big">3 Tabs</span><b>Mehrere Geräte</b>Bis zu drei Verbindungen pro Person. Wer zu spät kommt, bekommt sofort eine Karte für die laufende Runde.</div>
+  </div>
+</div></section>
+
+<section class="band alt" id="anzeige"><div class="in">
+  <h2>Von den anderen sieht man den Fortschritt, nicht die Karte</h2>
+  <div class="two">
+    <div><table>
+      <thead><tr><th>Was</th><th>Beispiel</th><th>Sichtbar</th></tr></thead>
+      <tbody id="vis"></tbody>
+    </table></div>
+    <div>
+      <h3>Feed</h3><p>Die letzten 50 Ereignisse, neueste oben: beigetreten, markiert, zurückgenommen (durchgestrichen), BINGO, neue Runde, Host gewechselt.</p>
+      <h3>BINGO-Ansage</h3><p>Alle sehen etwa 3 Sekunden „BINGO! Kevin, Platz 1 (nach 23:41 min)“. Das Markieren läuft weiter. Die eigene Gewinnlinie bleibt markiert.</p>
+      <h3>Tarnmodus</h3><p>Gedeckte Farben, keine Animation, kein Konfetti, Ansage nur als kleiner Hinweis. Ton ist standardmäßig aus.</p>
+      <h3>Beamer-Ansicht (M2)</h3><p>Nur lesend, unter <code>/r/:code/tv</code>: Code mit QR-Code, Rangliste und Feed zum Teilen im Call.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="echtzeit"><div class="in">
+  <h2>Der Server entscheidet, wer Erster ist</h2>
+  <p class="lead">Karten werden auf dem Server gemischt, BINGO prüft der Server. Weil das Raum-Objekt Nachrichten strikt nacheinander abarbeitet, gibt es keine Gleichstände.</p>
+  <ol class="flow" id="flow"></ol>
+  <div class="two">
+    <div><h3>Browser an Server</h3><table class="stack"><thead><tr><th>Nachricht</th><th>Wirkung</th></tr></thead><tbody id="c2s"></tbody></table></div>
+    <div><h3>Server an Browser</h3><table class="stack"><thead><tr><th>Nachricht</th><th>Inhalt</th></tr></thead><tbody id="s2c"></tbody></table></div>
+  </div>
+  <div class="codehead"><h3 style="margin:0">Beispiel: Markierung und BINGO</h3><button type="button" id="copy">Kopieren</button></div>
+  <pre id="code">// Browser → Server
+{ "t": "mark", "cid": "c17", "round": 2, "cell": 0 }
+
+// Server → alle
+{ "t": "marked", "seq": 413,
+  "ev": { "type": "marked", "playerId": "p_8k2m4x9q1z", "termText": "Synergie", "cell": 0 },
+  "progress": { "marked": 7, "cells": 24, "toBingo": 0, "place": null } }
+
+// Server → alle, direkt danach
+{ "t": "bingo", "seq": 414, "name": "Proaktiver Pinguin", "place": 2,
+  "line": { "kind": "row", "index": 0 }, "elapsedMs": 1401000 }</pre>
+  <h3 style="margin-top:26px">Grenzen</h3>
+  <table class="stack"><thead><tr><th>Ebene</th><th>Regel</th></tr></thead><tbody id="lim"></tbody></table>
+</div></section>
+
+<section class="band alt" id="namen"><div class="in">
+  <h2>Kein Login: Spitzname plus geheimes Token im Browser</h2>
+  <div class="gen"><output id="name" aria-live="polite">Proaktiver Pinguin 🐧</output><button type="button" id="roll">Neuen Namen würfeln</button></div>
+  <table class="stack"><thead><tr><th>Thema</th><th>Regel</th></tr></thead><tbody id="nam"></tbody></table>
+</div></section>
+
+<section class="band" id="stack"><div class="in">
+  <h2>TypeScript, Preact und Hono auf einem Worker</h2>
+  <table class="stack"><thead><tr><th>Bereich</th><th>Wahl</th><th>Warum</th></tr></thead><tbody id="stk"></tbody></table>
+  <p class="note" style="margin-top:12px">Verworfen: React (größeres Bundle ohne Mehrwert), Svelte 5 (ebenfalls gut, Preact ist vertrauter), Vanilla JS (WebSocket-Zustand und mehrere Screens würden unübersichtlich).</p>
+</div></section>
+
+<section class="band alt" id="kosten"><div class="in">
+  <h2>Der kostenlose Cloudflare-Plan reicht mit großem Puffer</h2>
+  <p class="lead">Ungünstigster Fall: 30 Personen, 3 Meetings à 60 Minuten pro Tag. Anteil am Tageslimit des Workers Free Plan:</p>
+  <div class="bars" id="bars"></div>
+  <p class="note">Angenommen ist, dass jede WebSocket-Nachricht und jeder Heartbeat als eigener Request zählt; ob das im Free Plan so ist, ist nicht verifiziert. Wird es eng, kostet Workers Paid 5 USD im Monat. Das lohnt sich laut Plan erst ab etwa 150 bis 200 Personen täglich.</p>
+</div></section>
+
+<section class="band" id="meilensteine"><div class="in">
+  <h2>Erst ein spielbares Meeting, dann Show und Extras</h2>
+  <div class="grid3 ms" id="ms"></div>
+</div></section>
+
+<section class="band alt" id="fragen"><div class="in">
+  <h2>18 Detailfragen, alle mit Vorschlag</h2>
+  <p class="lead">Wenn ihr nichts anderes sagt, gilt der Vorschlag.</p>
+  <table class="stack"><thead><tr><th>Frage</th><th>Vorschlag</th></tr></thead><tbody id="oq"></tbody></table>
+</div></section>
+
+<section class="band" id="ungeprueft"><div class="in">
+  <h2>Vor dem Bauen noch zu prüfen</h2>
+  <p class="lead">Diese Punkte konnte der Plan-Agent in der Cloudflare-Doku nicht bestätigen. Jeder hat einen Ausweichweg.</p>
+  <table class="stack"><thead><tr><th>Punkt</th><th>Falls nicht</th></tr></thead><tbody id="unv"></tbody></table>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="in">
+  <p>Vollständiger Plan (rund 1.230 Zeilen, mit Datenmodell, SQL-Schema, Testplan und CI-Workflow): <a href="https://github.com/phish3144/bullshit-bingo/blob/claude/brave-davinci-65qdzu/docs/PLAN.md">docs/PLAN.md auf GitHub</a>. Entwürfe und Screenshots: <a href="https://github.com/phish3144/bullshit-bingo/tree/claude/brave-davinci-65qdzu/designs">designs/</a>.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const D=[
+ {file:'entwurf-1-corporate-camouflage.html',name:'Corporate Camouflage',short:'Tarnt sich als ödes Intranet-Portal.',
+  idea:'Die Karte ist eine Excel-artige Matrix A–E / 1–5, Mitspieler heißen „Bearbeiter*innen“, der Feed ist ein Änderungsprotokoll mit Zeitstempeln. BINGO kommt als Systemmeldung mit Ticketnummer.',
+  plus:['Fällt im Meeting niemandem auf','Chef-Modus per Esc: Budget-Tabelle, neuer Tab-Titel','Trockener Behördenhumor'],
+  minus:['Jubelmoment bewusst klein','Begriffe trotz Tarnung gut lesbar','Mobil scrollt die Werkzeugleiste seitlich'],
+  states:[['Start',''],['Begriffe','katalog'],['Spiel','spiel'],['BINGO','bingo'],['Chef-Modus','chef']]},
+ {file:'entwurf-2-bingohalle.html',name:'Bingohalle',short:'Neon, Kugeln, Stempel, Konfetti.',
+  idea:'Neon-Schild mit Lauflichtern, B-I-N-G-O-Kugeln über der Karte, dicke pinke Stempel und eine LED-Tafel mit blinkendem „NOCH 1!“. Bei BINGO fallen die Kugeln ins Bild.',
+  plus:['Größter Spaßfaktor, lauteste Feier','Hallen-Anzeige für Beamer und Screen-Share','Pssst-Modus schaltet alle Effekte ab'],
+  minus:['Fällt im Call ohne Pssst-Modus auf','Viele Effekte, auf schwachen Geräten langsam','Weiß auf Pink nur knapp über der Kontrastgrenze'],
+  states:[['Start',''],['Begriffe','begriffe'],['Spiel','spiel'],['BINGO','bingo'],['Beamer','beamer']]},
+ {file:'entwurf-3-clean-modern.html',name:'Clean & Modern',short:'Ruhiges App-Design, hell und dunkel.',rec:true,
+  idea:'Mobile-first mit Hell-, Dunkel- und Diskret-Modus (Tab-Titel „Notizen“). BINGO erscheint als Bottom-Sheet mit Podium.',
+  plus:['Am besten lesbar, robust auf dem Handy','Hinweis, wenn jemand einen Begriff markiert, der auch auf deiner Karte steht','Farben zentral, andere Looks später als Skin'],
+  minus:['Wenig Eigencharakter, Humor nur im Text','BINGO-Moment eher leise','Mobil steht die Mitspielerliste unter Karte und Feed'],
+  states:[['Start',''],['Begriffe','begriffe'],['Spiel','spiel'],['BINGO','bingo'],['Dunkel','dunkel']]}
+];
+
+const frame=(file,hash,w,h)=>{const f=document.createElement('iframe');f.src=file+(hash?'#'+hash:'');f.title='Prototyp '+file;f.loading='lazy';f.style.width=w+'px';f.style.height=h+'px';return f};
+
+// Hero: phones
+const rail=$('#rail');
+rail.innerHTML=D.map((d,i)=>`<div class="dev" data-i="${i}"><div class="ph" id="ph${i}"></div><h3>${i+1}. ${esc(d.name)}</h3><p>${esc(d.short)}${d.rec?' Empfohlen.':''}</p><div class="chips" role="group" aria-label="Zustand ${esc(d.name)}">${d.states.map(([l,h],k)=>`<button type="button" data-i="${i}" data-h="${h}" aria-pressed="${k===2}">${esc(l)}</button>`).join('')}</div></div>`).join('');
+const setPhone=(i,h)=>{const ph=$('#ph'+i);ph.replaceChildren(frame(D[i].file,h,390,780));fitPhone(ph)};
+const fitPhone=ph=>ph.style.setProperty('--s',ph.clientWidth/390);
+D.forEach((d,i)=>setPhone(i,'spiel'));
+rail.addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(!b)return;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));setPhone(+b.dataset.i,b.dataset.h)});
+const navb=$('#navb');
+const step=dir=>{const w=rail.querySelector('.dev').offsetWidth+28;rail.scrollBy({left:dir*w,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+rail.addEventListener('keydown',e=>{if(e.target!==rail)return;if(e.key==='ArrowRight'){step(1);e.preventDefault()}if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}});
+const railObs=new ResizeObserver(()=>{document.querySelectorAll('.ph').forEach(fitPhone);navb.classList.toggle('on',rail.scrollWidth>rail.clientWidth+4)});
+railObs.observe(rail);
+
+// Comparison
+$('#cmp').innerHTML=D.map((d,i)=>`<div class="card${d.rec?' pick':''}"><h3>${i+1}. ${esc(d.name)}</h3><p>${esc(d.idea)}</p><div class="lbl">Stärken</div><ul class="plus">${d.plus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="lbl">Schwächen</div><ul class="minus">${d.minus.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.rec?'<div class="lbl r">Empfehlung des Design-Agenten: als Basis nehmen, Hallen-Anzeige aus 2 und Chef-Modus aus 1 dazu.</div>':''}</div>`).join('');
+
+// Desktop stage
+let cur={d:2,h:'spiel'};
+const stage=$('#stage');
+const drawSeg=()=>{
+  $('#dsel').innerHTML=D.map((d,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===cur.d}">${i+1}. ${esc(d.name)}</button>`).join('');
+  $('#ssel').innerHTML=D[cur.d].states.map(([l,h])=>`<button type="button" data-s="${h}" aria-pressed="${h===cur.h}">${esc(l)}</button>`).join('');
+};
+const fitStage=()=>{const s=stage.clientWidth/1280;stage.style.height=(800*s)+'px';const f=stage.querySelector('iframe');if(f)f.style.transform=`scale(${s})`};
+const loadStage=()=>{stage.replaceChildren(frame(D[cur.d].file,cur.h,1280,800));fitStage()};
+$('#dsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur.d=+b.dataset.d;if(!D[cur.d].states.some(s=>s[1]===cur.h))cur.h='spiel';drawSeg();loadStage()});
+$('#ssel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur.h=b.dataset.s;drawSeg();loadStage()});
+drawSeg();loadStage();
+const stageObs=new ResizeObserver(fitStage);stageObs.observe(stage);
+
+// Decisions
+const DEC=[
+ ['A','Begriffe','Standardliste + eigene pro Raum','Die App bringt rund 64 deutsche Floskeln mit. Der Host wählt beim Erstellen ab und ergänzt eigene, später wirksam ab der nächsten Runde.','Verworfen: dauerhafte Team-Listen (bräuchte Login und Datenbank), nur feste Liste, Live-Vorschläge.'],
+ ['B','Bei BINGO','Weiterspielen mit Platzierung','Alle sehen die Ansage, die Runde läuft weiter, es folgen Platz 2, 3 und so weiter, bis der Host eine neue Runde startet.','Verworfen: Runde endet für alle, Highscore über Meetings hinweg.'],
+ ['C','Abhaken','Ehrensystem mit Live-Feed','Jede Person markiert selbst; jede Markierung und Rücknahme steht für alle sichtbar im Feed.','Verworfen: Bestätigung durch zwei Spieler (bremst, nicht jeder hat jeden Begriff), reines Ehrensystem ohne Feed.'],
+ ['D','Zugang','Offen per Link oder Code','Kein Login, kein Passwort. Ausgleich: schwer zu erratende Codes, Rate-Limits, Kick durch den Host, in M2 „Raum sperren“.','Verworfen: Cloudflare Access (sperrt externe Gäste aus), Raum-Passwort.']];
+$('#dec').innerHTML=DEC.map(([k,t,v,why,no])=>`<div class="card dec"><span class="k">${k} · ${esc(t)}</span><b>${esc(v)}</b><p style="margin:0">${esc(why)}</p><p class="no">${esc(no)}</p></div>`).join('');
+
+// Lifecycle
+const ST=[['Raum erstellen','Host wählt Name, Kartengröße und Begriffe'],['Link teilen','/r/K7MQ4XZP in den Meeting-Chat'],['Beitreten','Name eingeben oder würfeln'],['Lobby','Host startet Runde 1'],['Runde läuft','markieren, Feed, Fortschritt',1],['BINGO','Platz 1, 2, 3 …, alle spielen weiter',1],['Neue Runde','neue Karten für alle',1],['Ablauf','24 h ohne Aktivität, höchstens 7 Tage']];
+$('#steps').innerHTML=ST.map(([t,s,h])=>`<li class="${h?'hot':''}"><b>${esc(t)}</b><span>${esc(s)}</span></li>`).join('');
+
+// Visibility
+const VIS=[['Zähler','12 von 24 markiert',1],['Spannung','noch 2 bis Bingo, Flamme bei noch 1',1],['Mini-Heatmap','Punktraster der markierten Positionen, ohne Begriffe',1],['Platzierung','Platz 1, 2, 3 …',1],['Online-Status','grüner oder grauer Punkt',1],['Fremde Karte','Begriffe der anderen',0]];
+$('#vis').innerHTML=VIS.map(([a,b,c])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td><td>${c?'<span class="ok">ja</span>':'<span class="no2">nein</span><br><span class="note">Aufdecken nach Rundenende in M2</span>'}</td></tr>`).join('');
+
+// Flow
+const FL=[['Anna tippt','„Synergie“ wird sofort markiert dargestellt, der Browser sendet mark'],['Prüfen','Raum-Objekt prüft Runde, Feld und Rate-Limit'],['Speichern','Markierung in SQLite, Sequenznummer 413'],['An alle','marked geht an jeden verbundenen Browser, der Feed aktualisiert sich'],['Linie voll?','Wenn ja: bingo mit Platz = Reihenfolge beim Server; die Gewinnlinie ist danach gesperrt'],['Bestätigung','ack an Anna; bei Fehler wird die Markierung im Browser zurückgenommen']];
+$('#flow').innerHTML=FL.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('');
+
+const C2S=[['hello','Anmelden mit Token, Antwort welcome mit kompletter eigener Karte'],['mark / unmark','Feld markieren oder zurücknehmen'],['rename / avatar','Name, Farbe, Emoji ändern'],['resync','Lücke erkannt, voller Zustand bitte'],['host:start / host:newRound','Runde starten, neue Karten für alle'],['host:terms / host:settings','Begriffe und Kartengröße, ab nächster Runde'],['host:kick / host:transfer / host:close','Spieler entfernen, Host abgeben, Raum löschen']];
+const S2C=[['welcome','Kompletter Zustand inklusive eigener Karte'],['marked / unmarked','Feed-Eintrag und neuer Fortschritt'],['bingo','Wer, welcher Platz, welche Linie, nach wie viel Zeit'],['roundStarted','Neue Karte, für jede Person einzeln'],['player / presence / playerLeft','Mitspieler-Liste und Online-Status'],['ack / error','Antwort auf die eigene Aktion']];
+const row2=([a,b])=>`<tr><td><code>${esc(a)}</code></td><td>${esc(b)}</td></tr>`;
+$('#c2s').innerHTML=C2S.map(row2).join('');$('#s2c').innerHTML=S2C.map(row2).join('');
+const LIM=[['Raum erstellen','5 pro Minute und IP'],['Raum ansehen, beitreten, verbinden','30 pro Minute und IP'],['Nachrichten pro Verbindung','10 pro Sekunde, Markieren höchstens 5 pro Sekunde; nach 3 Verstößen wird getrennt'],['Spieler pro Raum','50, einstellbar bis 100'],['Eigene Begriffe','höchstens 100 pro Raum, je 2 bis 48 Zeichen'],['Nachrichtengröße','höchstens 4 KB']];
+$('#lim').innerHTML=LIM.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
+
+// Names
+const ADJ='proaktiv agil disruptiv skalierbar nachhaltig effizient innovativ synergetisch dynamisch motiviert zertifiziert priorisiert eskaliert fokussiert vernetzt digital kreativ pragmatisch strategisch transparent iterativ resilient datengetrieben lösungsorientiert visionär hybrid optimiert zeitnah crossfunktional abgeholt geboostet'.split(' ');
+const ANI=[['Pinguin','m','🐧'],['Dachs','m','🦡'],['Hamster','m','🐹'],['Igel','m','🦔'],['Koala','m','🐨'],['Otter','m','🦦'],['Panda','m','🐼'],['Waschbär','m','🦝'],['Biber','m','🦫'],['Delfin','m','🐬'],['Flamingo','m','🦩'],['Pfau','m','🦚'],['Tintenfisch','m','🐙'],['Uhu','m','🦉'],['Esel','m','🐴'],['Fuchs','m','🦊'],['Ameise','f','🐜'],['Eule','f','🦉'],['Giraffe','f','🦒'],['Schnecke','f','🐌'],['Schildkröte','f','🐢'],['Kuh','f','🐄'],['Ziege','f','🐐'],['Hummel','f','🐝'],['Robbe','f','🦭'],['Alpaka','n','🦙'],['Faultier','n','🦥'],['Nashorn','n','🦏'],['Rentier','n','🦌'],['Zebra','n','🦓'],['Chamäleon','n','🦎'],['Känguru','n','🦘']];
+const END={m:'er',f:'e',n:'es'};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const roll=()=>{for(let t=0;t<50;t++){const [an,g,em]=pick(ANI);let pool=ADJ;if(Math.random()<.7){const al=ADJ.filter(a=>a[0]===an[0].toLowerCase());if(al.length)pool=al}const a=pick(pool);const n=a[0].toUpperCase()+a.slice(1)+END[g]+' '+an;if(n.length<=28)return n+' '+em}return 'Proaktiver Pinguin 🐧'};
+$('#roll').onclick=()=>{$('#name').textContent=roll()};
+const NAM=[['Länge','2 bis 32 Zeichen'],['Gleicher Name beim Beitritt','bekommt automatisch ein Suffix: „Kevin“ wird „Kevin 2“'],['Gleicher Name beim Umbenennen','wird abgelehnt, mit Vorschlag'],['Was als gleich gilt','Groß-/Kleinschreibung, ß/ss, Leer- und Satzzeichen zählen nicht: „Kevin“ = „k.evin“'],['Entfernt','unsichtbare Zeichen, Schreibrichtungs-Tricks, gestapelte Akzente („Zalgo“)'],['Avatar','12 Farben mit geprüftem Kontrast, Emoji aus fester Liste'],['Identität','hängt nur am Token (geheim, im Browser, auf dem Server nur als Hash); der Name ist bloß Anzeige'],['Offline gegangen','Name bleibt reserviert, solange der Raum lebt'],['Darstellung','immer als Text gerendert, nie als HTML']];
+$('#nam').innerHTML=NAM.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
+
+// Stack
+const STK=[['Hosting','ein Worker mit Static Assets','Cloudflare empfiehlt Workers statt Pages; Asset-Abrufe kostenlos'],['Echtzeit und Zustand','Durable Object pro Raum, SQLite, Hibernation','im Free Plan verfügbar, natürliche Trennung der Räume'],['Datenbank','keine','Standardliste liegt im Code, alles andere stirbt mit dem Raum'],['Sprache','TypeScript (strict)','gemeinsame Typen für Browser und Server'],['Router / Validierung','Hono, Valibot','klein, für Workers gemacht, Schemas teilbar'],['Frontend','Preact mit Signals, Vite','winziges Bundle, Signals passen zu WebSocket-Updates'],['Tests','Vitest, Cloudflare-Vitest-Plugin, Playwright','Spiellogik, Raum-Objekt, echte Runde mit 3 Browsern'],['Deploy','GitHub Actions, wrangler-action','Push auf main deployt; Rollback per Wrangler']];
+$('#stk').innerHTML=STK.map(([a,b,c])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join('');
+
+// Costs
+const BAR=[['DO-Requests',16,'~16 %'],['DO-Laufzeit (Objekt nie schlafend)',11,'~11 %'],['SQLite-Schreibzugriffe',8,'~8 %'],['Worker-Requests',.5,'< 1 %'],['Speicher',.2,'≈ 0 %']];
+$('#bars').innerHTML=BAR.map(([l,v,t])=>`<div class="bar"><span>${esc(l)}</span><span class="t"><i style="width:${v}%"></i></span><span>${esc(t)}</span></div>`).join('');
+
+// Milestones
+const MS=[['M1 · MVP','Ein Meeting ist spielbar',['Raum erstellen mit Begriffs-Editor und Kartengröße 3, 4 oder 5','Beitreten per Link oder Code, Namensregeln, Token','Lobby, Runden, Markieren, Live-Feed, Fortschritt, Mini-Heatmap','Bingo-Prüfung auf dem Server, Platzierungen, Ansage für alle','Reconnect, mehrere Tabs, Host-Rechte und -Übergabe','Rate-Limits, Aufräumen nach 24 h, EU-Speicherort','Tarnmodus (Basis), gewähltes Design','Tests und automatisches Deploy']],
+ ['M2 · Komfort & Show','Für Beamer und Fortgeschrittene',['Beamer-Ansicht mit QR-Code','Umbenennen und Emoji im Spiel','Daumen-hoch im Feed, Hinweis „steht auch auf deiner Karte“','Karten aufdecken nach Rundenende, Rangliste im Raum','Raum sperren, auf anderem Gerät fortsetzen','Boss-Taste, Offline-Warteschlange','Vorschau-Deploys pro Pull Request']],
+ ['M3 · Extras','Wenn es Spaß macht',['Gewinnmodi: 2 Linien, volle Karte, Ecken','Sound und Vibration auf Wunsch','Themen-Listen (Agile, Vertrieb, IT-Betrieb), Englisch','Ergebnis als Bild teilen','Weitere Entwürfe als umschaltbare Skins']]];
+$('#ms').innerHTML=MS.map(([h,s,l])=>`<div class="card"><h3>${esc(h)}</h3><p class="note">${esc(s)}</p><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+
+// Open questions
+const OQ=[['Domain','zum Start workers.dev, eigene Domain optional in M2'],['Lebensdauer eines Raums','24 h nach letzter Aktivität, höchstens 7 Tage'],['Spieler pro Raum','50, einstellbar bis 100'],['Wer startet neue Runden?','nur der Host; ist er weg, Übergabe nach 90 s'],['Standardkarte und Freifeld','5 × 5, Freifeld in der Mitte (Text aus dem Design)'],['Startet Runde 1 automatisch?','nein, Lobby und Klick des Hosts'],['Zählen weitere Linien nach dem ersten Bingo?','nein, nur die erste (andere Modi in M3)'],['Zurücknehmen nach Bingo','erlaubt, außer Felder der Gewinnlinie'],['Rücknahmen im Feed zeigen?','ja, durchgestrichen'],['Dürfen alle Begriffe ergänzen?','nein, nur der Host; „Vorschlag an Host“ in M2 bei Bedarf'],['Karten der anderen sichtbar?','nein während der Runde, nur Heatmap; Aufdecken in M2'],['Daten in der EU halten?','ja, vor dem ersten Deploy festlegen (später nicht ohne Datenverlust änderbar)'],['Wrangler oder neue cf-CLI?','Wrangler; cf nach dem stabilen Release neu bewerten'],['Ton und Konfetti?','Ton aus, Konfetti an (außer Tarnmodus und reduzierter Bewegung)'],['Sprache','nur Deutsch im MVP'],['Welcher Entwurf?','offen, eure Wahl'],['Maximale Länge eines Begriffs','48 Zeichen, passt auf 5 × 5 am Handy'],['Bingo automatisch erkennen oder Knopf drücken?','automatisch; ein „BINGO rufen“-Knopf als Spaß in M3']];
+$('#oq').innerHTML=OQ.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+
+// Unverified
+const UV=[['Zählen WebSocket-Nachrichten im Free Plan als Request, und gilt dort das 20:1-Verhältnis?','Kosten sind ohnehin im ungünstigsten Fall gerechnet'],['Zählen automatische Heartbeat-Antworten als Request?','dito, sie wecken das Objekt nachweislich nicht'],['Gibt es das Rate-Limiting-Binding im Free Plan?','Limits im Raum-Objekt und ein kleines Limiter-Objekt pro IP-Hash'],['Unterstützen Vite- und Vitest-Plugin das neue exports-Feld?','klassische migrations-Konfiguration'],['Was passiert mit offenen WebSockets bei einem Deploy?','Annahme Abbruch; der Browser verbindet neu'],['Gibt es Intl.Segmenter in der Workers-Runtime?','Zeichen statt Grapheme zählen'],['Sind Raumdaten bei Vorschau-Deploys getrennt?','vor M2 klären'],['Ist die cf-CLI inzwischen stabil?','bei Wrangler bleiben'],['Hinterlässt ein rein lesender Zugriff auf einen unbekannten Code keinen Speicher?','wird per Integrationstest abgesichert'],['Wie bündelt man mehrere SQL-Writes atomar?','in der Storage-Doku nachlesen'],['Speicherlimit pro Objekt im Free Plan (Doku widersprüchlich: 10 GB oder 1 GB)','egal, ein Raum braucht unter 100 KB'],['Preact, Hono, Valibot, Playwright, Biome nicht gegen aktuelle Doku geprüft','Versionen beim Setup festlegen']];
+$('#unv').innerHTML=UV.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+
+// Copy
+$('#copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('#code').textContent);b.textContent='Kopiert'}catch{b.textContent='Nicht möglich'}setTimeout(()=>b.textContent='Kopieren',1600)});
+}
+</script>
+</body>
+</html>
