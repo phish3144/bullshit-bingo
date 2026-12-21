@@ -121,6 +121,7 @@ export const ERROR_CODES = [
   "terms_invalid",
   "pool_too_small",
   "rate_limited",
+  "internal", // unexpected server error (HTTP 500/503); safe to retry
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

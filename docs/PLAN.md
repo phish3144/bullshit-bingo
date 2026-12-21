@@ -432,7 +432,8 @@ export function evaluate(marks: number, size: CardSize, freeCenter: boolean) {
 | Ebene | Regel |
 |---|---|
 | Worker: `POST /api/rooms` | 5 / 60 s pro IP (Workers Rate Limiting Binding) |
-| Worker: `GET /api/rooms/:code`, `POST …/players`, WS-Upgrade | 30 / 60 s pro IP (Binding) |
+| Worker: `GET /api/rooms/:code`, `POST …/players` | 100 / 60 s pro IP (Binding `RL_JOIN`). Kollegen teilen oft eine Büro-/VPN-IP: 50 Personen × (Info + Beitritt) = 100. |
+| Worker: WS-Upgrade inkl. Reconnects | 300 / 60 s pro IP (eigenes Binding `RL_WS`), damit ein Reconnect-Sturm nach einem Deploy niemanden aussperrt |
 | DO: pro Socket | Token-Bucket 10 Nachrichten/s, Burst 20. `mark`/`unmark` max. 5/s, `rename` 3/min, `react` 1/s, `host:*` 2/s. Überschreitung → `error rate_limited`; nach 3 Verstößen in 60 s → `close(4008)` |
 | DO: Spieler pro Raum | Standard 50, einstellbar bis 100 (`room_full`) |
 | DO: Sockets | max. 3 pro Spieler, max. 10 Zuschauer, max. 20 `pending` (ältester wird geschlossen) |
@@ -877,7 +878,7 @@ Ergebnis: **Durable-Object-Storage ist der einzige Datenspeicher.** Weniger Bind
 
 | Risiko | Maßnahme |
 |---|---|
-| Raum-Codes erraten | 31⁸ ≈ 8,5·10¹¹ Codes; Lookup, Join und WS sind auf 30/min pro IP limitiert. Bei z. B. 10 aktiven Räumen liegt die Trefferwahrscheinlichkeit pro Versuch bei ~1,2·10⁻¹¹. Schadenspotenzial: jemand spielt ungebeten mit → Host kickt; M2 „Raum sperren“. |
+| Raum-Codes erraten | 31⁸ ≈ 8,5·10¹¹ Codes; Lookup und Join sind auf 100/min, WS-Upgrades auf 300/min pro IP limitiert. Bei z. B. 10 aktiven Räumen liegt die Trefferwahrscheinlichkeit pro Versuch bei ~1,2·10⁻¹¹. Schadenspotenzial: jemand spielt ungebeten mit → Host kickt; M2 „Raum sperren“. |
 | Speichermüll durch geratene Codes | Lookups schreiben nie (§5.8) |
 | Raum-Spam | `POST /api/rooms` 5/min pro IP; Räume verfallen automatisch |
 | Token-Diebstahl | 256-Bit-Token, nur gehasht gespeichert, nicht in URLs (außer im Fragment beim Gerätewechsel, das sofort entfernt wird). `Referrer-Policy: no-referrer`, damit der Raum-Link nicht über den Referrer abfließt. |

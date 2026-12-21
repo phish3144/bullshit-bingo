@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bullshit-bingo",
   "main": "src/worker/index.ts",
+  // ≥ 2026-04-07: runtime auto-replies to WebSocket close frames; ≥ 2026-02-24: storage.deleteAll() also deletes the alarm.
   "compatibility_date": "2026-12-01",
   "assets": {
     "not_found_handling": "single-page-application",
@@ -11,5 +12,23 @@
     "bindings": [{ "name": "ROOMS", "class_name": "RoomDO" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomDO"] }],
+  // Workers Rate Limiting binding: counted per Cloudflare location, approximate. Locally simulated by Miniflare.
+  // Key = CF-Connecting-IP (never stored). Periods may only be 10 or 60 seconds.
+  "ratelimits": [
+    { "name": "RL_CREATE", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    // Lookup + join. Colleagues often share one office/VPN IP: 50 people × (info + join) = 100.
+    { "name": "RL_JOIN", "namespace_id": "1002", "simple": { "limit": 100, "period": 60 } },
+    // WebSocket upgrades incl. reconnects (e.g. everyone reconnecting after a deploy), separate from joins.
+    { "name": "RL_WS", "namespace_id": "1003", "simple": { "limit": 300, "period": 60 } }
+  ],
+  "vars": {
+    // Durable Object jurisdiction for rooms. Must be fixed before the first deploy (same name in another
+    // jurisdiction = different object). workerd (vite dev, vitest) does not implement jurisdictions; the worker then
+    // falls back to the plain namespace. Set to "" to disable explicitly.
+    "ROOM_JURISDICTION": "eu",
+    // Extra allowed WebSocket origins, comma-separated (e.g. "https://bingo.example.com").
+    // The request's own host is always allowed.
+    "ALLOWED_ORIGINS": ""
+  },
   "observability": { "enabled": true }
 }
