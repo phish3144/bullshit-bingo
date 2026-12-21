@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#160a2b">
+<title>BULLSHIT BINGO – Die Halle</title>
+<style>
+/* =========================================================
+   Entwurf 2 – Bingohalle / Retro
+   Laut, bunt, Neon, dicke Stempel. Spielhalle statt Meetingraum.
+   ========================================================= */
+:root{
+  --bg:#160a2b; --bg2:#1f0f3d; --panel:#28124c; --panel2:#331a5e; --line:#4b2a86;
+  --ink:#fff7e6; --muted:#cdbdf2;
+  --pink:#ff3d8b; --dauber:#c8105f; --cyan:#2ee6ff; --yellow:#ffd23f; --green:#45f08a; --orange:#ff8a3d;
+  --dark:#140826;
+  --display:"Arial Black","Arial Rounded MT Bold",Impact,"Inter","Helvetica Neue",Arial,sans-serif;
+  --body:"Segoe UI",Roboto,"Inter","Helvetica Neue",Arial,sans-serif;
+  --led:ui-monospace,"SF Mono",Consolas,"JetBrains Mono","Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font:15px/1.4 var(--body);color:var(--ink);min-height:100vh;-webkit-text-size-adjust:100%;
+  background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.6px) 0 0/22px 22px,radial-gradient(ellipse 120% 70% at 50% -10%,#45197d 0,#160a2b 62%) fixed,#160a2b}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.disp{font-family:var(--display);font-weight:900;letter-spacing:.01em}
+
+/* ---------- Buttons ---------- */
+.btn{font-family:var(--display);font-weight:900;text-transform:uppercase;letter-spacing:.03em;font-size:15px;min-height:48px;padding:0 18px;border-radius:14px;border:3px solid var(--dark);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--yellow);color:var(--dark);box-shadow:0 5px 0 var(--dark),0 0 0 2px rgba(255,255,255,.08);transition:transform .06s,box-shadow .06s;white-space:nowrap}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--dark)}
+.btn.pink{background:var(--pink);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn.cyan{background:var(--cyan)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--muted)}
+.btn.sm{font-size:12.5px;min-height:44px;padding:0 12px;border-radius:12px}
+.btn[aria-pressed="true"]{background:var(--cyan)}
+.btn:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed}
+.inp{height:56px;width:100%;min-width:0;border-radius:14px;border:3px solid var(--line);background:#12061f;color:var(--ink);padding:0 16px;font-size:18px;font-weight:700}
+.inp::placeholder{color:#8d7bb8;font-weight:600}
+.inp:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(46,230,255,.18);outline:0}
+
+/* ---------- Neon-Schild ---------- */
+.sign{font-family:var(--display);font-weight:900;line-height:.95;text-transform:uppercase;color:#fff;
+  text-shadow:0 0 3px #fff,0 0 10px var(--pink),0 0 24px var(--pink),0 0 44px var(--pink)}
+.sign .c{text-shadow:0 0 3px #fff,0 0 10px var(--cyan),0 0 24px var(--cyan),0 0 44px var(--cyan)}
+.sign .flick{animation:flicker 5s infinite}
+@keyframes flicker{0%,92%,100%{opacity:1}93%{opacity:.35}94%{opacity:1}96%{opacity:.5}97%{opacity:1}}
+.bulbs{border:6px dotted var(--yellow);border-radius:24px;animation:bulbs 1s steps(1) infinite;box-shadow:0 0 22px rgba(255,210,63,.35),inset 0 0 22px rgba(255,210,63,.15)}
+@keyframes bulbs{50%{border-color:var(--pink)}}
+
+/* ---------- Start ---------- */
+.start{max-width:980px;margin:0 auto;padding:28px 16px 40px}
+.hero{text-align:center;padding:26px 14px 22px;margin:0 auto 22px;max-width:720px;background:rgba(20,8,38,.55)}
+.hero .sign{font-size:clamp(38px,9vw,78px)}
+.hero p{margin:14px 0 0;color:var(--muted);font-weight:600}
+.hero.compact{padding:14px 10px}.hero.compact .sign{font-size:clamp(26px,6vw,44px)}.hero.compact p{display:none}
+.box{background:var(--panel);border:3px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.box h2{font-family:var(--display);font-weight:900;text-transform:uppercase;margin:0 0 12px;font-size:20px;letter-spacing:.02em}
+.box h2 .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;font-size:15px;margin-right:8px;vertical-align:2px}
+.row{display:flex;gap:10px;align-items:center}
+.row>.btn{flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.code-inp{font-family:var(--led);font-size:30px;letter-spacing:.35em;text-transform:uppercase;text-align:center;height:64px;color:var(--yellow);text-shadow:0 0 10px rgba(255,210,63,.6)}
+.err{color:#ffb0c8;font-weight:700;font-size:13px;margin:8px 0 0}
+.note{color:var(--muted);font-size:13px;margin:10px 0 0}
+.or{font-family:var(--display);color:var(--muted);text-align:center;margin:6px 0}
+
+/* Begriffe */
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-height:46vh;overflow:auto;padding:4px 2px 8px}
+.chip{min-height:44px;border-radius:999px;border:3px solid var(--dark);background:var(--pink);color:#fff;font-weight:800;font-size:14px;padding:6px 14px 6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-align:left;box-shadow:0 3px 0 var(--dark)}
+.chip::before{content:"✓";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.22);font-size:13px;flex:none}
+.chip.own{background:var(--cyan);color:var(--dark)}
+.chip.own::before{background:rgba(0,0,0,.15)}
+.chip[aria-pressed="false"]{background:transparent;color:#b7a6de;border-color:var(--line);box-shadow:none;text-decoration:line-through;text-decoration-thickness:2px}
+.chip[aria-pressed="false"]::before{content:"";background:transparent;border:2px solid var(--line)}
+.counter{font-family:var(--led);font-weight:800;color:var(--yellow);font-size:15px}
+.counter.bad{color:#ff9bbd}
+.legend-chips{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 10px;align-items:center}
+.legend-chips i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:2px solid var(--dark)}
+.led-code{font-family:var(--led);font-weight:800;font-size:clamp(54px,16vw,96px);letter-spacing:.18em;color:var(--yellow);text-shadow:0 0 6px var(--yellow),0 0 22px rgba(255,210,63,.6);text-align:center;margin:6px 0 4px;padding-left:.18em}
+.share{display:flex;gap:10px}
+.share .inp{font-size:15px;font-family:var(--led);height:48px}
+
+/* ---------- Spiel: Kopf ---------- */
+.top{position:sticky;top:0;z-index:20;background:rgba(22,10,43,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:3px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px;padding:8px 16px;max-width:1280px;margin:0 auto}
+.top .sign{font-size:24px;white-space:nowrap}
+.roomled{font-family:var(--led);font-weight:800;color:var(--yellow);background:#0d0419;border:2px solid #3a2166;border-radius:10px;padding:4px 10px;font-size:15px;letter-spacing:.12em;text-shadow:0 0 8px rgba(255,210,63,.6);white-space:nowrap}
+.roomled small{color:var(--muted);letter-spacing:.04em;font-size:11px;text-shadow:none;margin-right:6px}
+.me-chip{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:800;min-width:0}
+.me-chip .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.ticker{display:flex;align-items:center;gap:12px;padding:0 16px;max-width:1280px;margin:0 auto;min-height:44px;border-top:1px solid rgba(255,255,255,.06)}
+.live{font-family:var(--display);font-size:12px;background:#ff2d55;color:#fff;border-radius:6px;padding:3px 8px;letter-spacing:.08em;display:flex;align-items:center;gap:6px;flex:none}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:.2}}
+#ticker-text{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#ticker-text.pop{animation:tpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tpop{0%{transform:translateY(12px);opacity:0}100%{transform:none;opacity:1}}
+#ticker-text q{quotes:"„" "“";color:var(--yellow)}
+
+/* ---------- Spiel: Layout ---------- */
+.game{display:grid;grid-template-columns:minmax(0,560px) minmax(320px,1fr);gap:22px;max-width:1280px;margin:0 auto;padding:16px}
+@media (min-width:1180px){.col-side{display:grid!important;grid-template-columns:1fr 1fr;align-items:start}.col-side .feed{max-height:520px}#btn-leave{grid-column:1/-1}}
+.col-side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.game>div{min-width:0}
+.strip{display:none}
+
+/* ---------- Bingoschein ---------- */
+.ticket{background:linear-gradient(#2d1557,#25104a);border:4px solid var(--dark);border-radius:24px;padding:10px;box-shadow:0 0 0 3px var(--line),0 12px 0 rgba(0,0,0,.35),0 0 40px rgba(255,61,139,.18)}
+.ticket.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translate(-6px,2px) rotate(-1deg)}40%{transform:translate(6px,-2px) rotate(1deg)}60%{transform:translate(-4px,1px)}80%{transform:translate(3px,0)}}
+.bhead{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.bhead span{justify-self:center;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:22px;color:var(--dark);border:3px solid var(--dark);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 4px 0 rgba(255,255,255,.35)}
+#card{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;user-select:none;-webkit-user-select:none}
+.cell{position:relative;aspect-ratio:1/1;border-radius:14px;border:2px solid #4f2d8c;background:#1c0b36;color:var(--ink);cursor:pointer;padding:0;overflow:hidden;display:flex;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+.cell:hover{border-color:#7b56c4;background:#230f43}
+.cell:active{transform:scale(.96)}
+.cell:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.cell .txt{position:relative;z-index:2;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:6px 5px;text-align:center;overflow:hidden}
+.cell .txt span{display:block;width:100%;font-weight:800;line-height:1.12;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+/* Stempel (Dauber) */
+.cell::before{content:"";position:absolute;inset:-9%;border-radius:50%;z-index:1;background:radial-gradient(circle at 34% 30%,#ff7bb2 0,#e0217a 34%,var(--dauber) 62%,#9c0a4a 100%);opacity:0;transform:scale(.2) rotate(-20deg)}
+.cell::after{content:"";position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;
+  background:radial-gradient(circle at 88% 14%,#e0217a 0 3px,transparent 3.5px),radial-gradient(circle at 10% 86%,#e0217a 0 4px,transparent 4.5px),radial-gradient(circle at 92% 80%,#e0217a 0 2px,transparent 2.5px)}
+.cell.m{border-color:var(--dark)}
+.cell.m::before{opacity:.96;transform:none}
+.cell.m::after{opacity:1}
+.cell.m .txt span{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.45),0 0 6px rgba(80,0,40,.6)}
+.cell.stamp::before{animation:stamp .38s cubic-bezier(.2,1.5,.35,1)}
+@keyframes stamp{0%{transform:scale(1.9) rotate(-25deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:.96}}
+.cell.w{background:var(--yellow);border-color:var(--dark);animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 2px var(--yellow),0 0 8px var(--yellow)}to{box-shadow:0 0 0 2px var(--yellow),0 0 22px var(--yellow)}}
+.cell.free{cursor:default;background:repeating-conic-gradient(from 0deg,#3a1a70 0 10deg,#2a1150 10deg 20deg);border-color:var(--dark)}
+.cell.free::before,.cell.free::after{display:none}
+.cell.free .txt span{color:var(--yellow);font-family:var(--display);font-weight:900;text-shadow:0 0 8px rgba(255,210,63,.7);font-size:17px!important}
+.cell.free small{display:block;font-family:var(--body);font-weight:800;font-size:10px;color:#fff;text-shadow:none;margin-top:3px;letter-spacing:.02em}
+.cell.free.w{background:repeating-conic-gradient(from 0deg,#ffd23f 0 10deg,#ffbf1a 10deg 20deg)}
+.cell.free.w .txt span{color:var(--dark);text-shadow:none}
+.cell.free.w small{color:var(--dark)}
+/* Schriftgrößen nach Textlänge (JS verkleinert bei Bedarf weiter) */
+.cell .txt span{font-size:18px}
+.cell.l2 .txt span{font-size:15.5px}
+.cell.l3 .txt span{font-size:14px}
+.cell.l4 .txt span{font-size:13px}
+.mystatus{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 2px 0;flex-wrap:wrap}
+.mystatus .big{font-family:var(--display);font-weight:900;font-size:20px;text-transform:uppercase}
+.mystatus .big b{color:var(--yellow);text-shadow:0 0 10px rgba(255,210,63,.6)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* ---------- Anzeigetafel ---------- */
+.board{background:#0f0520;border:4px solid var(--dark);border-radius:22px;box-shadow:0 0 0 3px var(--line);overflow:hidden}
+.board-h{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(#3a1a70,#2a1150);border-bottom:3px solid var(--dark)}
+.board-h h2{margin:0;font-family:var(--display);font-weight:900;font-size:17px;letter-spacing:.06em;text-transform:uppercase}
+.board-h .r{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:700}
+.players{list-style:none;margin:0;padding:6px}
+.pl{display:grid;grid-template-columns:44px minmax(0,1fr) auto 46px;gap:10px;align-items:center;padding:7px 8px;border-radius:14px}
+.pl+.pl{margin-top:2px}
+.pl.me{background:rgba(46,230,255,.09);box-shadow:inset 0 0 0 2px rgba(46,230,255,.35)}
+.pl.won{background:rgba(255,210,63,.09)}
+.pl .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .sub{font-size:12px;color:var(--muted);font-weight:700}
+.ball{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.65) 0 12%,transparent 13%),var(--c);border:3px solid var(--dark);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
+.ball span{width:24px;height:24px;border-radius:50%;background:#fff;color:var(--dark);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:11px}
+.stat{font-family:var(--led);font-weight:800;text-align:right;white-space:nowrap}
+.stat .k{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.08em}
+.stat .v{font-size:22px;line-height:1;color:var(--cyan);text-shadow:0 0 8px rgba(46,230,255,.6)}
+.stat.near .v{color:var(--yellow);text-shadow:0 0 10px rgba(255,210,63,.8);animation:nearblink 1s steps(1) infinite}
+@keyframes nearblink{50%{color:var(--pink);text-shadow:0 0 10px rgba(255,61,139,.8)}}
+.stat.win .v{color:var(--green);text-shadow:0 0 10px rgba(69,240,138,.7);font-size:19px}
+.mini{display:grid;grid-template-columns:repeat(5,7px);gap:2px;justify-self:end}
+.mini i{width:7px;height:7px;border-radius:2px;background:#2a1550}
+.mini i.m{background:var(--pink);box-shadow:0 0 4px var(--pink)}
+.mini i.w{background:var(--yellow);box-shadow:0 0 5px var(--yellow)}
+
+/* Live-Ticker-Liste */
+.feed{list-style:none;margin:0;padding:6px 8px;max-height:300px;overflow:auto}
+.feed li{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-bottom:2px dashed rgba(255,255,255,.07);font-weight:700;font-size:14px}
+.feed li:last-child{border-bottom:0}
+.feed .ic{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:#24104a;font-size:15px}
+.feed q{quotes:"„" "“";color:var(--yellow)}
+.feed .t{display:block;font-family:var(--led);font-size:11px;color:var(--muted);font-weight:600}
+.feed li.bingo{background:linear-gradient(90deg,rgba(255,61,139,.25),transparent);border-radius:12px;border-bottom-color:transparent}
+.feed li.bingo .ic{background:var(--pink)}
+.feed li.new{animation:tpop .45s cubic-bezier(.2,1.6,.4,1)}
+
+/* Banner (andere haben Bingo) */
+.banner{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;background:var(--pink);color:#fff;font-family:var(--display);font-weight:900;text-transform:uppercase;padding:12px 20px;border-radius:16px;border:3px solid var(--dark);box-shadow:0 6px 0 var(--dark),0 0 30px rgba(255,61,139,.6);max-width:calc(100vw - 24px);text-align:center;animation:drop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes drop{from{transform:translate(-50%,-90px)}}
+
+/* ---------- BINGO! ---------- */
+.bingo-ov{position:fixed;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;background:rgba(10,3,22,.92)}
+.burst{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,rgba(255,61,139,.32) 0 9deg,rgba(255,61,139,0) 9deg 18deg);animation:spin 18s linear infinite;-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bingo-in{position:relative;text-align:center;padding:20px;max-width:640px;width:100%;background:radial-gradient(closest-side,rgba(10,3,22,.75),rgba(10,3,22,0))}
+.balls{display:flex;justify-content:center;gap:clamp(4px,1.6vw,14px);margin-bottom:18px}
+.balls span{width:clamp(54px,15vw,104px);height:clamp(54px,15vw,104px);border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:clamp(30px,8.5vw,60px);color:var(--dark);border:4px solid var(--dark);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.7) 0 12%,transparent 13%),var(--c);box-shadow:inset 0 -8px 0 rgba(0,0,0,.2),0 0 30px var(--c);animation:ballin .6s cubic-bezier(.2,1.7,.4,1) both}
+.balls span:nth-child(1){--c:var(--pink);animation-delay:.05s}
+.balls span:nth-child(2){--c:var(--cyan);animation-delay:.15s}
+.balls span:nth-child(3){--c:var(--yellow);animation-delay:.25s}
+.balls span:nth-child(4){--c:var(--green);animation-delay:.35s}
+.balls span:nth-child(5){--c:var(--orange);animation-delay:.45s}
+@keyframes ballin{0%{transform:translateY(-120vh) rotate(-200deg)}100%{transform:none}}
+.place{font-family:var(--display);font-weight:900;font-size:clamp(28px,7vw,44px);text-transform:uppercase;color:#fff;text-shadow:0 0 10px var(--pink),0 0 30px var(--pink);animation:ballin .7s .55s both cubic-bezier(.2,1.4,.4,1)}
+.bingo-in p{font-weight:800;color:var(--muted);margin:8px 0 14px;font-size:16px}
+.podium{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.podium span{background:#24104a;border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.podium span.me{border-color:var(--cyan);color:var(--cyan)}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+
+/* ---------- Hallen-Anzeige (Beamer) ---------- */
+.hall{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at top,#3d1872 0,#12061f 65%);overflow:auto;padding:20px 24px 80px}
+.hall-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.hall-top .sign{font-size:clamp(28px,4vw,52px)}
+.hall-top .roomled{font-size:22px}
+.hall-top .btn{margin-left:auto}
+.hall-grid{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:22px}
+.podium-big{display:flex;flex-direction:column;gap:10px}
+.pod{display:flex;align-items:center;gap:12px;background:#1d0b38;border:3px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:900;font-size:20px}
+.pod .medal{font-size:34px}
+.pod.p1{border-color:var(--yellow);box-shadow:0 0 24px rgba(255,210,63,.35)}
+.pod.empty{opacity:.45;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.hcard{background:#1d0b38;border:3px solid var(--line);border-radius:18px;padding:12px}
+.hcard.won{border-color:var(--yellow)}
+.hcard.near{border-color:var(--pink);animation:glowp 1s ease-in-out infinite alternate}
+@keyframes glowp{to{box-shadow:0 0 22px rgba(255,61,139,.55)}}
+.hcard h3{margin:0 0 8px;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcard .mini{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%}
+.hcard .mini i{width:auto;height:auto;aspect-ratio:1;border-radius:5px}
+.hcard .st{font-family:var(--led);font-weight:800;margin-top:8px;color:var(--cyan)}
+.hcard.near .st{color:var(--pink)}
+.hcard.won .st{color:var(--yellow)}
+.marquee{position:fixed;left:0;right:0;bottom:0;height:56px;background:#0b0316;border-top:3px solid var(--pink);overflow:hidden;display:flex;align-items:center;z-index:71}
+.marquee .lbl{position:relative;z-index:2;height:100%;display:flex;align-items:center;padding:0 16px;background:var(--pink);font-family:var(--display);font-weight:900;color:#fff;letter-spacing:.06em}
+.marquee .run{white-space:nowrap;font-family:var(--display);font-weight:900;font-size:22px;text-transform:uppercase;color:var(--yellow);animation:run 45s linear infinite}
+@keyframes run{from{transform:translateX(30vw)}to{transform:translateX(-100%)}}
+
+/* ---------- Pssst-Modus (für das echte Meeting) ---------- */
+body.quiet .sign .flick,body.quiet .bulbs,body.quiet .stat.near .v,body.quiet .cell.w,body.quiet .live::before{animation:none}
+body.quiet .sign{text-shadow:0 0 6px var(--pink)}
+body.quiet .sign .c{text-shadow:0 0 6px var(--cyan)}
+
+/* ---------- Responsiv ---------- */
+@media (max-width:980px){
+  .game{grid-template-columns:minmax(0,1fr);max-width:640px}
+  .hall-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:14px}
+  .start{padding:14px 12px 30px}
+  .hero{padding:18px 10px 16px;margin-bottom:14px}
+  .grid2{grid-template-columns:1fr;gap:14px;margin-top:14px}
+  .box{padding:14px;border-radius:18px}
+  .box h2{font-size:17px}
+  .row.stack{flex-wrap:wrap}
+  .row.stack>.btn{flex:1 1 auto}
+  .top-in{padding:6px 10px;gap:8px}
+  .top .sign{font-size:17px}
+  .roomled{font-size:13px;padding:3px 7px}
+  .roomled small{display:none}
+  .me-chip .nm{display:none}
+  .ticker{padding:0 10px;min-height:40px;font-size:13.5px}
+  .game{padding:10px;gap:14px}
+  .ticket{padding:7px;border-radius:18px}
+  .bhead{gap:4px;margin-bottom:6px}
+  .bhead span{width:34px;height:34px;font-size:17px}
+  #card{gap:4px}
+  .cell{aspect-ratio:1/1.12;border-radius:10px}
+  .cell .txt{padding:4px 3px}
+  .cell .txt span{font-size:13px}
+  .cell.l2 .txt span{font-size:12px}
+  .cell.l3 .txt span{font-size:11.5px}
+  .cell.l4 .txt span{font-size:11px}
+  .cell.free .txt span{font-size:14px!important}
+  .cell.free small{font-size:9px}
+  .strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;margin-bottom:10px;scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .strip a{flex:none;display:flex;align-items:center;gap:7px;background:#0f0520;border:2px solid var(--line);border-radius:999px;padding:3px 10px 3px 3px;text-decoration:none;color:var(--ink);font-weight:800;font-size:12.5px;min-height:44px}
+  .strip a.near{border-color:var(--yellow)}
+  .strip a.won{border-color:var(--green)}
+  .strip .ball{width:34px;height:34px;border-width:2px}
+  .strip .ball span{width:19px;height:19px;font-size:9px}
+  .strip b{font-family:var(--led)}
+  .mystatus .big{font-size:16px}
+  .tools .btn{flex:1 1 40%}
+  .pl{grid-template-columns:40px minmax(0,1fr) auto 41px;gap:8px;padding:6px}
+  .mini{grid-template-columns:repeat(5,6px)}
+  .mini i{width:6px;height:6px}
+  .hall{padding:14px 12px 80px}
+  .share .inp{font-size:12.5px;padding:0 10px}
+  .hall-top .btn{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- =================== START =================== -->
+<section id="screen-start">
+  <div class="start">
+    <div class="hero bulbs">
+      <div class="sign"><span class="flick">Bullshit</span><br><span class="c">Bingo</span></div>
+      <p>Das Spiel für Meetings, die auch eine E-Mail hätten sein können.</p>
+    </div>
+
+    <!-- Schritt 1: Name + Beitreten / Neuer Raum -->
+    <div id="step-main">
+      <div class="box">
+        <h2><span class="n">1</span>Dein Spielername</h2>
+        <div class="row stack">
+          <input class="inp" id="nick" maxlength="28" autocomplete="off" placeholder="Wie sollen wir dich nennen?" aria-label="Spielername">
+          <button class="btn cyan" id="dice" type="button">🎲 Zufallsname</button>
+        </div>
+        <div class="err" id="nick-err" hidden>Ohne Namen kein Bingo! Tipp: 🎲 drücken.</div>
+      </div>
+      <div class="grid2">
+        <div class="box">
+          <h2><span class="n">2</span>Raum beitreten</h2>
+          <input class="inp code-inp" id="code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Raumcode (4 Buchstaben)">
+          <div class="err" id="code-err" hidden>Der Code hat 4 Buchstaben, z. B. QZFH.</div>
+          <button class="btn" id="join" type="button" style="width:100%;margin-top:12px">Los geht's ›</button>
+          <p class="note">Kein Login, kein Passwort – Code oder Link genügt.</p>
+        </div>
+        <div class="box">
+          <h2><span class="n">2</span>Neuen Raum eröffnen</h2>
+          <p class="note" style="margin:0 0 14px">Du bist Gastgeber*in: Begriffe auswählen, eigene ergänzen, Code an alle verteilen.</p>
+          <button class="btn pink" id="to-create" type="button" style="width:100%">Weiter zu den Begriffen ›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Schritt 2: Begriffe anpassen -->
+    <div id="step-cat" class="box" hidden>
+      <h2><span class="n">3</span>Begriffe anpassen</h2>
+      <div class="legend-chips"><span><i style="background:var(--pink)"></i>Standard</span><span><i style="background:var(--cyan)"></i>Eigene</span><span><i style="background:transparent;border-color:var(--line)"></i>abgewählt</span><span class="counter" id="cat-count" role="status" style="margin-left:auto">–</span></div>
+      <div class="row stack" style="margin-bottom:12px">
+        <input class="inp" id="cat-new" maxlength="60" placeholder="Eigener Begriff, z. B. „Das klären wir im Nachgang“" aria-label="Eigenen Begriff hinzufügen" style="height:48px;font-size:15px">
+        <button class="btn cyan sm" id="cat-add" type="button">+ Hinzufügen</button>
+      </div>
+      <div class="chips" id="cat-list" aria-label="Begriffe – antippen zum An- oder Abwählen"></div>
+      <div class="row" style="justify-content:space-between;margin-top:14px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="cat-back" type="button">‹ Zurück</button>
+        <button class="btn" id="create" type="button">Raum eröffnen 🎰</button>
+      </div>
+    </div>
+
+    <!-- Schritt 3: Raum offen -->
+    <div id="step-done" class="box" hidden style="text-align:center">
+      <h2>Dein Raum ist offen!</h2>
+      <div class="note" style="margin:0">Raumcode</div>
+      <div class="led-code" id="done-code">QZFH</div>
+      <p class="note" id="done-n" style="margin:0 0 14px">–</p>
+      <div class="share" style="max-width:560px;margin:0 auto 18px"><input class="inp" id="share" readonly aria-label="Einladungslink"><button class="btn cyan sm" id="copy" type="button">Kopieren</button></div>
+      <button class="btn pink" id="go" type="button" style="min-width:240px">Spiel starten ›</button>
+    </div>
+  </div>
+</section>
+
+<!-- =================== SPIEL =================== -->
+<section id="screen-game" hidden>
+  <header class="top">
+    <div class="top-in">
+      <div class="sign" aria-label="Bullshit Bingo"><span class="flick">Bullshit</span> <span class="c">Bingo</span></div>
+      <span class="roomled"><small>RAUM</small><span id="room-led">QZFH</span></span>
+      <div class="me-chip"><span class="nm" id="me-name">–</span><span class="ball" id="me-ball" style="--c:var(--cyan)"><span>?</span></span></div>
+    </div>
+    <div class="ticker" aria-live="polite"><span class="live">LIVE</span><span id="ticker-text">–</span></div>
+  </header>
+
+  <div class="game">
+    <div>
+      <nav class="strip" id="strip" aria-label="Mitspieler im Überblick"></nav>
+      <div class="ticket" id="ticket">
+        <div class="bhead" aria-hidden="true"><span style="background:var(--pink)">B</span><span style="background:var(--cyan)">I</span><span style="background:var(--yellow)">N</span><span style="background:var(--green)">G</span><span style="background:var(--orange)">O</span></div>
+        <div id="card" aria-label="Deine Bingokarte, 5 mal 5 Felder"></div>
+      </div>
+      <div class="mystatus"><div class="big" id="my-big">Noch <b>4</b> bis Bingo</div><div class="note" style="margin:0" id="my-sub">1 von 25 markiert</div></div>
+      <div class="tools">
+        <button class="btn sm" id="btn-new" type="button">🔀 Neue Karte</button>
+        <button class="btn pink sm" id="btn-round" type="button">🔄 Neue Runde</button>
+        <button class="btn cyan sm" id="btn-beamer" type="button">📺 Hallen-Anzeige</button>
+        <button class="btn ghost sm" id="btn-quiet" type="button" aria-pressed="false">🤫 Pssst-Modus</button>
+      </div>
+    </div>
+    <div class="col-side">
+      <section class="board" id="board">
+        <div class="board-h"><h2>Anzeigetafel</h2><span class="r" id="p-count">7 in der Halle</span></div>
+        <ol class="players" id="players"></ol>
+      </section>
+      <section class="board">
+        <div class="board-h"><h2>Live-Ticker</h2><span class="r">Ehrensystem 🤞</span></div>
+        <ol class="feed" id="feed"></ol>
+      </section>
+      <button class="btn ghost sm" id="btn-leave" type="button" style="align-self:flex-start">‹ Halle verlassen</button>
+    </div>
+  </div>
+</section>
+
+<!-- =================== BINGO! =================== -->
+<div class="bingo-ov" id="bingo" hidden role="dialog" aria-modal="true" aria-labelledby="bingo-t">
+  <div class="burst"></div>
+  <div class="bingo-in">
+    <div class="balls" id="bingo-t" aria-label="Bingo!"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+    <div class="place" id="b-place">Platz 2 🥈</div>
+    <p id="b-line">Zeile 3 komplett! Die Runde läuft für alle anderen weiter.</p>
+    <div class="podium" id="b-podium"></div>
+    <div class="actions">
+      <button class="btn" id="b-new" type="button">🔀 Neue Karte</button>
+      <button class="btn pink" id="b-round" type="button">🔄 Neue Runde für alle</button>
+      <button class="btn ghost" id="b-close" type="button">Weiterspielen</button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== HALLEN-ANZEIGE =================== -->
+<div class="hall" id="hall" hidden role="dialog" aria-label="Hallen-Anzeige für Beamer und TV">
+  <div class="hall-top">
+    <div class="sign"><span class="flick">Bullshit</span> <span class="c">Bingo</span></div>
+    <span class="roomled"><small>RAUM</small><span id="hall-room">QZFH</span></span>
+    <button class="btn ghost sm" id="hall-close" type="button">✕ Zurück zur Karte</button>
+  </div>
+  <div class="hall-grid">
+    <div class="podium-big" id="hall-podium"></div>
+    <div class="cards" id="hall-cards"></div>
+  </div>
+</div>
+<div class="marquee" id="marquee" hidden aria-hidden="true"><span class="lbl">LIVE</span><span class="run" id="marquee-run"></span></div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="banner" id="banner" role="status" hidden></div>
+
+<script>
+/* =====================================================================
+   Gemeinsame Spiellogik (Mock, kein Backend)
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const plain = s => String(s).replace(/\u00AD/g, '');
+
+const DEFAULT_POOL = [
+  "Synergie", "Lass uns das offline be\u00ADsprechen", "Könnt ihr meinen Bild\u00ADschirm sehen?", "Du bist noch auf stumm",
+  "Low Hanging Fruits", "Wir müssen agiler werden", "Das nehmen wir mal mit", "Pro\u00ADaktiv", "Win-Win",
+  "Am Ende des Tages", "Deep Dive", "Die Leute abholen", "Quick Win", "Para\u00ADdigmen\u00ADwechsel", "Kurzer Re\u00ADminder",
+  "Hört ihr mich?", "Da müssen wir noch\u00ADmal drüber sprechen", "ASAP", "Touch\u00ADpoint", "Mindset", "Skalier\u00ADbar",
+  "Out of the box", "Stake\u00ADholder", "Road\u00ADmap", "KPI", "Band\u00ADbreite", "Wer schreibt Proto\u00ADkoll?",
+  "Das haben wir schon immer so gemacht", "Kannst du das noch\u00ADmal wieder\u00ADholen?", "Kick-off", "Align\u00ADment",
+  "Lear\u00ADnings", "Pain Points", "Wir sind im Plan", "Lass uns einen Folge\u00ADtermin machen",
+  "Ich muss gleich in den nächs\u00ADten Call", "Sorry, ich war kurz weg", "Game\u00ADchanger", "Eska\u00ADlieren",
+  "Res\u00ADsourcen", "Owner\u00ADship", "Mehr\u00ADwert schaffen", "Ich hab da einen Hard Stop",
+  "Nächste Folie, bitte", "Ich teile mal kurz meinen Screen", "Können wir das parken?", "Da bin ich ganz bei dir",
+  "Eine kurze Frage noch …", "Auf dem Schirm haben", "Zeitnah", "Agenda? Welche Agenda?", "Haben alle das Doku\u00ADment?",
+  "Lessons Learned", "Big Picture", "Das sollten wir chal\u00ADlengen", "Com\u00ADmitten", "Ping mich einfach an",
+  "Dein Bild ist ein\u00ADge\u00ADfroren", "Lass uns das asyn\u00ADchron klären", "Kein Sprint, sondern ein Marathon",
+  "Hands-on-Mentalität", "Das ist jetzt Prio 1"
+];
+const LINES = [];
+for (let r = 0; r < 5; r++) LINES.push([0, 1, 2, 3, 4].map(c => r * 5 + c));
+for (let c = 0; c < 5; c++) LINES.push([0, 1, 2, 3, 4].map(r => r * 5 + c));
+LINES.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
+const LINE_NAMES = ['Zeile 1', 'Zeile 2', 'Zeile 3', 'Zeile 4', 'Zeile 5', 'Spalte B', 'Spalte I', 'Spalte N', 'Spalte G', 'Spalte O', 'Diagonale ↘', 'Diagonale ↙'];
+const linesDone = m => LINES.map((l, i) => l.every(x => m.has(x)) ? i : -1).filter(i => i >= 0);
+const missing = m => Math.min(...LINES.map(l => l.filter(x => !m.has(x)).length));
+
+const ADJ = ["Proaktiv", "Agil", "Skalierbar", "Synergetisch", "Disruptiv", "Nachhaltig", "Lösungsorientiert", "Effizient", "Innovativ", "Kreativ", "Motiviert", "Resilient", "Ganzheitlich", "Zertifiziert", "Strategisch", "Transparent", "Priorisiert", "Hybrid", "Digital", "Empathisch", "Verbindlich", "Asynchron", "Fokussiert", "Dynamisch", "Kundenzentriert", "Pragmatisch", "Mutig", "Wertschätzend", "Effektiv", "Lean"];
+const ANIMALS = [["Pinguin", "m"], ["Pelikan", "m"], ["Panda", "m"], ["Dachs", "m"], ["Biber", "m"], ["Hamster", "m"], ["Igel", "m"], ["Koala", "m"], ["Otter", "m"], ["Waschbär", "m"], ["Elch", "m"], ["Fuchs", "m"], ["Uhu", "m"], ["Wal", "m"], ["Leguan", "m"], ["Seehund", "m"], ["Tapir", "m"], ["Maulwurf", "m"], ["Flamingo", "m"], ["Kakadu", "m"], ["Luchs", "m"], ["Giraffe", "f"], ["Krake", "f"], ["Ente", "f"], ["Eule", "f"], ["Qualle", "f"], ["Schnecke", "f"], ["Möwe", "f"], ["Gazelle", "f"], ["Ziege", "f"], ["Hummel", "f"], ["Robbe", "f"], ["Schildkröte", "f"], ["Dohle", "f"], ["Alpaka", "n"], ["Lama", "n"], ["Faultier", "n"], ["Erdmännchen", "n"], ["Känguru", "n"], ["Nashorn", "n"], ["Chamäleon", "n"], ["Zebra", "n"], ["Schaf", "n"], ["Murmeltier", "n"], ["Eichhörnchen", "n"], ["Mammut", "n"]];
+function randomName() {
+  const adj = pick(ADJ);
+  const allit = ANIMALS.filter(a => a[0][0] === adj[0]);
+  const [animal, g] = (allit.length && Math.random() < 0.8) ? pick(allit) : pick(ANIMALS);
+  return adj + { m: "er", f: "e", n: "es" }[g] + " " + animal;
+}
+const randomCode = () => Array.from({ length: 4 }, () => pick("ABCDEFGHJKLMNPQRSTUVWXYZ")).join('');
+const initials = n => plain(n).split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+const BALLS = ["#ff3d8b", "#2ee6ff", "#ffd23f", "#45f08a", "#ff8a3d", "#b46bff", "#ff6b6b"];
+const S = { room: '', pool: DEFAULT_POOL.slice(), catalog: DEFAULT_POOL.map(t => ({ t, on: true, own: false })), me: null, players: [], feed: [], quiet: false, sim: null };
+function newCard() { const c = shuffle(S.pool.slice()).slice(0, 24); c.splice(12, 0, null); return c; }
+function fakeMarks(target, extraMax = 6) {
+  const m = new Set([12]); const L = pick(LINES);
+  let have = L.includes(12) ? 1 : 0;
+  for (const x of shuffle(L.filter(x => x !== 12))) { if (have >= 5 - target) break; m.add(x); have++; }
+  const extra = rnd(extraMax + 1); let added = 0;
+  for (const x of shuffle([...Array(25).keys()])) { if (added >= extra) break; if (m.has(x)) continue; m.add(x); if (missing(m) < target) { m.delete(x); continue; } added++; }
+  return m;
+}
+const nextRank = () => S.players.filter(p => p.rank).length + 1;
+function makePlayers() {
+  const spec = [["Anna", 0], ["Kevin", 1], ["Kreative Krake", 1], ["Sabine", 2], ["Lea", 2], ["Murat", 3]];
+  const ps = spec.map(([name, target], i) => ({ id: 'p' + i, name, card: newCard(), marked: fakeMarks(target), rank: 0, color: BALLS[i % BALLS.length] }));
+  ps[0].rank = 1; return ps;
+}
+function seedFeed() {
+  const now = Date.now(), ev = [];
+  S.players.filter(p => !p.me).forEach((p, i) => {
+    ev.push({ t: now - (22 - i) * 60000, type: 'join', p });
+    shuffle([...p.marked].filter(x => x !== 12)).slice(0, 2).forEach((c, k) => ev.push({ t: now - rnd(9 * 60000) - 30000 - k * 1000, type: 'mark', p, cell: c, phrase: p.card[c] }));
+  });
+  ev.push({ t: now - 75000, type: 'bingo', p: S.players[0], rank: 1, line: linesDone(S.players[0].marked)[0] });
+  S.feed = ev.sort((a, b) => a.t - b.t);
+}
+function addFeed(e) { e.t = Date.now(); e.fresh = true; S.feed.push(e); if (S.feed.length > 60) S.feed.shift(); renderFeed(); }
+function simTick() {
+  const cands = S.players.filter(p => !p.me && !p.rank);
+  if (!cands.length || Math.random() < 0.25) return;
+  const p = pick(cands); let cell;
+  if (Math.random() < 0.3) cell = pick(LINES.map(l => l.filter(x => !p.marked.has(x))).filter(a => a.length).sort((a, b) => a.length - b.length)[0]);
+  else cell = pick([...Array(25).keys()].filter(i => !p.marked.has(i)));
+  p.marked.add(cell);
+  addFeed({ type: 'mark', p, cell, phrase: p.card[cell] });
+  const done = linesDone(p.marked);
+  if (done.length) { p.rank = nextRank(); addFeed({ type: 'bingo', p, rank: p.rank, line: done[0] }); banner(`🎉 ${p.name} hat BINGO! Platz ${p.rank}`); }
+  renderPlayers();
+}
+
+/* =====================================================================
+   Darstellung – Entwurf 2
+   ===================================================================== */
+const MEDAL = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : '🏅';
+const lenClass = t => { const n = plain(t).length; return n <= 9 ? '' : n <= 17 ? 'l2' : n <= 27 ? 'l3' : 'l4'; };
+const ago = t => { const s = Math.round((Date.now() - t) / 1000); return s < 50 ? 'gerade eben' : s < 3600 ? `vor ${Math.max(1, Math.round(s / 60))} Min.` : 'vor 1 Std.'; };
+const ballHTML = p => `<span class="ball" style="--c:${p.color}"><span>${esc(initials(p.name))}</span></span>`;
+
+function renderCard(stampIdx) {
+  const me = S.me, win = new Set(linesDone(me.marked).flatMap(i => LINES[i]));
+  $('#card').innerHTML = me.card.map((t, i) => {
+    const m = me.marked.has(i);
+    const cls = ['cell', i === 12 ? 'free' : lenClass(t), m && 'm', win.has(i) && 'w', i === stampIdx && 'stamp'].filter(Boolean).join(' ');
+    if (i === 12) return `<div class="${cls}" data-i="12" role="img" aria-label="Freifeld: Bullshitfreie Zone"><span class="txt"><span>★ FREI ★<small>Bullshit&shy;freie Zone</small></span></span></div>`;
+    return `<button class="${cls}" data-i="${i}" type="button" aria-pressed="${m}"><span class="txt"><span>${t}</span></span></button>`;
+  }).join('');
+  fitAll(); renderMe();
+}
+function fit(cell) {
+  const box = cell.querySelector('.txt'), span = box.firstElementChild;
+  if (cell.classList.contains('free')) return;
+  span.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(span).fontSize), g = 0;
+  while ((span.offsetHeight > box.clientHeight - 2 || span.scrollWidth > span.clientWidth + 1) && size > 9 && g++ < 40) { size -= 0.5; span.style.fontSize = size + 'px'; }
+}
+const fitAll = () => document.querySelectorAll('#card .cell').forEach(fit);
+function renderMe() {
+  const me = S.me, miss = missing(me.marked);
+  $('#my-big').innerHTML = me.rank ? `BINGO! Platz <b>${me.rank}</b> ${MEDAL(me.rank)}` : miss === 1 ? `Noch <b>1</b> – gleich knallt's!` : `Noch <b>${miss}</b> bis Bingo`;
+  $('#my-sub').textContent = `${me.marked.size} von 25 markiert`;
+}
+function statHTML(p) {
+  if (p.rank) return `<div class="stat win"><span class="k">BINGO</span><span class="v">${MEDAL(p.rank)} ${p.rank}.</span></div>`;
+  const m = missing(p.marked);
+  return `<div class="stat ${m === 1 ? 'near' : ''}"><span class="k">NOCH</span><span class="v">${m}</span></div>`;
+}
+function mini(p) {
+  const win = new Set(linesDone(p.marked).flatMap(i => LINES[i]));
+  return `<span class="mini" aria-hidden="true">${[...Array(25).keys()].map(i => `<i class="${win.has(i) ? 'w' : p.marked.has(i) ? 'm' : ''}"></i>`).join('')}</span>`;
+}
+const sorted = () => S.players.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99) || missing(a.marked) - missing(b.marked));
+function renderPlayers() {
+  const ps = sorted();
+  $('#players').innerHTML = ps.map(p => {
+    const m = missing(p.marked);
+    const sub = p.rank ? `Platz ${p.rank} · spielt weiter` : m === 1 ? 'Noch 1 bis Bingo!' : `${p.marked.size} Felder markiert`;
+    return `<li class="pl ${p.me ? 'me' : ''} ${p.rank ? 'won' : ''}">${ballHTML(p)}<div style="min-width:0"><div class="nm">${esc(p.name)}${p.me ? ' (du)' : ''}</div><div class="sub">${sub}</div></div>${statHTML(p)}${mini(p)}</li>`;
+  }).join('');
+  $('#strip').innerHTML = ps.map(p => {
+    const m = missing(p.marked);
+    return `<a href="#board" class="${p.rank ? 'won' : m === 1 ? 'near' : ''}">${ballHTML(p)}<span>${esc(p.me ? 'Du' : p.name.split(' ')[0])}</span><b>${p.rank ? MEDAL(p.rank) : m === 1 ? '1!' : m}</b></a>`;
+  }).join('');
+  $('#p-count').textContent = `${S.players.length} in der Halle`;
+  if (!$('#hall').hidden) renderHall();
+}
+function feedText(e, html = true) {
+  const n = e.p.me ? 'Du' : e.p.name;
+  const who = html ? `<b>${esc(n)}</b>` : n;
+  const ph = html ? `<q>${esc(plain(e.phrase || ''))}</q>` : `„${plain(e.phrase || '')}“`;
+  switch (e.type) {
+    case 'join': return `${who} ${e.p.me ? 'bist' : 'ist'} in der Halle 👋`;
+    case 'mark': return `${who} ${e.p.me ? 'hast' : 'hat'} ${ph} markiert`;
+    case 'unmark': return `${who} ${e.p.me ? 'hast' : 'hat'} ${ph} wieder entfernt`;
+    case 'bingo': return `${who} ${e.p.me ? 'hast' : 'hat'} BINGO! 🎉 Platz ${e.rank}`;
+    case 'round': return `${who} ${e.p.me ? 'hast' : 'hat'} eine neue Runde gestartet – alle Karten neu gemischt!`;
+    case 'card': return `${who} ${e.p.me ? 'hast' : 'hat'} eine neue Karte gezogen`;
+  }
+  return '';
+}
+const ICON = { join: '👋', mark: '🔴', unmark: '↩️', bingo: '🎉', round: '🔄', card: '🔀' };
+function renderFeed() {
+  const items = S.feed.slice().reverse();
+  $('#feed').innerHTML = items.map(e => `<li class="${e.type === 'bingo' ? 'bingo' : ''} ${e.fresh ? 'new' : ''}"><span class="ic" aria-hidden="true">${ICON[e.type]}</span><span>${feedText(e)}<span class="t">${ago(e.t)}</span></span></li>`).join('');
+  const tt = $('#ticker-text');
+  if (items[0]) { tt.innerHTML = feedText(items[0]); tt.classList.remove('pop'); void tt.offsetWidth; tt.classList.add('pop'); }
+  S.feed.forEach(e => e.fresh = false);
+  if (!$('#hall').hidden) renderMarquee();
+}
+let bannerT;
+function banner(msg) { const b = $('#banner'); b.textContent = msg; b.hidden = false; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; clearTimeout(bannerT); bannerT = setTimeout(() => b.hidden = true, 2600); }
+
+/* ---------- Interaktion ---------- */
+function toggle(i) {
+  if (i === 12) return;
+  const me = S.me, before = linesDone(me.marked), had = me.marked.has(i);
+  had ? me.marked.delete(i) : me.marked.add(i);
+  addFeed({ type: had ? 'unmark' : 'mark', p: me, cell: i, phrase: me.card[i] });
+  const after = linesDone(me.marked);
+  renderCard(had ? -1 : i);
+  $(`#card .cell[data-i="${i}"]`).focus({ preventScroll: true });
+  const fresh = after.filter(l => !before.includes(l));
+  if (fresh.length && !me.rank) {
+    me.rank = nextRank();
+    addFeed({ type: 'bingo', p: me, rank: me.rank, line: fresh[0] });
+    renderMe();
+    celebrate(fresh[0]);
+  } else if (fresh.length) banner(`Noch eine Linie! ${LINE_NAMES[fresh[0]]} 🔥`);
+  else if (!after.length && me.rank) { me.rank = 0; renderMe(); }
+  renderPlayers();
+}
+function celebrate(line) {
+  const me = S.me;
+  if (S.quiet) { banner(`🤫 Leises BINGO! Platz ${me.rank} ${MEDAL(me.rank)}`); confetti(40); return; }
+  $('#b-place').textContent = `Platz ${me.rank} ${MEDAL(me.rank)}`;
+  $('#b-line').textContent = `${LINE_NAMES[line]} komplett! Die Runde läuft für alle anderen weiter.`;
+  $('#b-podium').innerHTML = sorted().filter(p => p.rank).slice(0, 3).map(p => `<span class="${p.me ? 'me' : ''}">${MEDAL(p.rank)} ${esc(p.me ? 'Du' : p.name)}</span>`).join('');
+  $('#bingo').hidden = false;
+  $('#ticket').classList.remove('shake'); void $('#ticket').offsetWidth; $('#ticket').classList.add('shake');
+  setTimeout(() => $('#b-new').focus({ preventScroll: true }), 50);
+  confetti(260);
+}
+function closeBingo() { $('#bingo').hidden = true; }
+
+let confettiRun = 0;
+function confetti(n) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('#confetti'), W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = ['#ff3d8b', '#2ee6ff', '#ffd23f', '#45f08a', '#ff8a3d', '#ffffff', '#b46bff'];
+  const parts = Array.from({ length: n }, (_, k) => {
+    const side = k % 2 ? 1 : -1;
+    return { x: side > 0 ? W * .1 : W * .9, y: H * .75, vx: -side * (3 + Math.random() * 9), vy: -(9 + Math.random() * 11), r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: pick(cols), s: 5 + Math.random() * 7, shape: rnd(3), wob: Math.random() * 6 };
+  });
+  const run = ++confettiRun, t0 = performance.now();
+  (function frame(t) {
+    if (run !== confettiRun) return;
+    const age = t - t0; ctx.clearRect(0, 0, W, H);
+    ctx.globalAlpha = age > 3200 ? Math.max(0, 1 - (age - 3200) / 800) : 1;
+    for (const p of parts) {
+      p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx + Math.sin((t / 200) + p.wob) * .8; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      if (p.shape === 0) ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      else if (p.shape === 1) { ctx.beginPath(); ctx.arc(0, 0, p.s / 2.6, 0, 7); ctx.fill(); }
+      else { ctx.beginPath(); for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.57, b = a + .628; ctx.lineTo(Math.cos(a) * p.s * .7, Math.sin(a) * p.s * .7); ctx.lineTo(Math.cos(b) * p.s * .3, Math.sin(b) * p.s * .3); } ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+    }
+    if (age < 4000) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
+  })(t0);
+}
+
+function newOwnCard(log = true) { S.me.card = newCard(); S.me.marked = new Set([12]); if (log) addFeed({ type: 'card', p: S.me }); renderCard(); renderPlayers(); }
+function newRound() {
+  S.players.forEach(p => { if (p.me) return; p.card = newCard(); p.marked = fakeMarks(4, 1); p.rank = 0; });
+  S.me.rank = 0; newOwnCard(false); addFeed({ type: 'round', p: S.me }); renderPlayers(); banner('🔄 Neue Runde! Alle Karten neu gemischt');
+}
+
+/* ---------- Hallen-Anzeige ---------- */
+function renderHall() {
+  const ps = sorted(), won = ps.filter(p => p.rank);
+  $('#hall-room').textContent = S.room;
+  $('#hall-podium').innerHTML = [1, 2, 3].map(r => { const p = won.find(x => x.rank === r); return p ? `<div class="pod p${r}"><span class="medal">${MEDAL(r)}</span>${ballHTML(p)}<span>${esc(p.me ? p.name + ' (du)' : p.name)}</span></div>` : `<div class="pod empty"><span class="medal">${MEDAL(r)}</span>Platz ${r} ist noch frei …</div>`; }).join('');
+  $('#hall-cards').innerHTML = ps.map(p => { const m = missing(p.marked); return `<div class="hcard ${p.rank ? 'won' : m === 1 ? 'near' : ''}"><h3>${esc(p.name)}</h3>${mini(p)}<div class="st">${p.rank ? 'BINGO ' + MEDAL(p.rank) : m === 1 ? 'NOCH 1 !!!' : 'NOCH ' + m}</div></div>`; }).join('');
+}
+function renderMarquee() { $('#marquee-run').textContent = S.feed.slice(-8).reverse().map(e => '+++ ' + feedText(e, false)).join('   ') + '   +++'; }
+function hall(on) {
+  $('#hall').hidden = !on; $('#marquee').hidden = !on;
+  if (on) { renderHall(); renderMarquee(); $('#hall-close').focus(); } else $('#btn-beamer').focus();
+}
+
+/* ---------- Start-Flow ---------- */
+function readNick() { const v = $('#nick').value.trim(); $('#nick-err').hidden = !!v; if (!v) $('#nick').focus(); return v; }
+function showStep(id) { ['step-main', 'step-cat', 'step-done'].forEach(s => $('#' + s).hidden = s !== id); $('.hero').classList.toggle('compact', id !== 'step-main'); window.scrollTo(0, 0); }
+function renderCatalog() {
+  $('#cat-list').innerHTML = S.catalog.map((e, i) => `<button type="button" class="chip ${e.own ? 'own' : ''}" data-c="${i}" aria-pressed="${e.on}">${esc(plain(e.t))}</button>`).join('');
+  const n = S.catalog.filter(e => e.on).length, c = $('#cat-count');
+  c.textContent = `${n}/${S.catalog.length} AKTIV` + (n < 24 ? ' · MIN. 24!' : ''); c.classList.toggle('bad', n < 24);
+  $('#create').disabled = n < 24;
+}
+function enterGame(name) {
+  S.me = { id: 'me', me: true, name, card: [], marked: new Set([12]), rank: 0, color: '#2ee6ff' };
+  S.players = makePlayers(); S.players.push(S.me); S.me.card = newCard();
+  seedFeed(); addFeed({ type: 'join', p: S.me });
+  $('#room-led').textContent = S.room; $('#me-name').textContent = name; $('#me-ball').innerHTML = `<span>${esc(initials(name))}</span>`;
+  $('#screen-start').hidden = true; $('#screen-game').hidden = false;
+  renderCard(); renderPlayers(); renderFeed();
+  clearInterval(S.sim); S.sim = setInterval(simTick, 4200);
+  window.scrollTo(0, 0);
+}
+$('#dice').onclick = () => { $('#nick').value = randomName(); readNick(); };
+$('#join').onclick = () => {
+  const name = readNick(), code = $('#code').value.trim().toUpperCase(), ok = /^[A-Z]{4}$/.test(code);
+  if (!name) return; $('#code-err').hidden = ok; if (!ok) { $('#code').focus(); return; }
+  S.room = code; S.pool = DEFAULT_POOL.slice(); enterGame(name);
+};
+$('#code').addEventListener('keydown', e => { if (e.key === 'Enter') $('#join').click(); });
+$('#to-create').onclick = () => { if (!readNick()) return; showStep('step-cat'); renderCatalog(); };
+$('#cat-back').onclick = () => showStep('step-main');
+$('#cat-list').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const i = +b.dataset.c; S.catalog[i].on = !S.catalog[i].on; renderCatalog(); $(`.chip[data-c="${i}"]`).focus(); };
+$('#cat-add').onclick = () => { const v = $('#cat-new').value.trim(); if (!v) { $('#cat-new').focus(); return; } S.catalog.unshift({ t: v, on: true, own: true }); $('#cat-new').value = ''; renderCatalog(); $('#cat-new').focus(); };
+$('#cat-new').addEventListener('keydown', e => { if (e.key === 'Enter') $('#cat-add').click(); });
+$('#create').onclick = () => {
+  S.pool = S.catalog.filter(e => e.on).map(e => e.t); S.room = randomCode();
+  $('#done-code').textContent = S.room; $('#share').value = 'https://bingo.example/r/' + S.room;
+  const own = S.catalog.filter(e => e.on && e.own).length;
+  $('#done-n').textContent = `${S.pool.length} Begriffe im Topf${own ? ` · davon ${own} eigene` : ''} · Ehrensystem: jede Markierung landet im Live-Ticker`;
+  showStep('step-done'); $('#go').focus();
+};
+$('#copy').onclick = () => { navigator.clipboard?.writeText($('#share').value).catch(() => { }); banner('📋 Link kopiert – ab in den Meeting-Chat!'); };
+$('#go').onclick = () => enterGame($('#nick').value.trim());
+
+$('#card').addEventListener('click', e => { const c = e.target.closest('button.cell'); if (c) toggle(+c.dataset.i); });
+$('#btn-new').onclick = () => newOwnCard();
+$('#btn-round').onclick = newRound;
+$('#btn-beamer').onclick = () => hall(true);
+$('#hall-close').onclick = () => hall(false);
+$('#btn-quiet').onclick = () => { S.quiet = !S.quiet; document.body.classList.toggle('quiet', S.quiet); $('#btn-quiet').setAttribute('aria-pressed', S.quiet); banner(S.quiet ? '🤫 Pssst-Modus an: kleine Effekte, kein Gewackel' : '📣 Volle Lautstärke!'); };
+$('#btn-leave').onclick = () => { clearInterval(S.sim); $('#screen-game').hidden = true; $('#screen-start').hidden = false; showStep('step-main'); };
+$('#b-close').onclick = closeBingo;
+$('#b-new').onclick = () => { closeBingo(); newOwnCard(); };
+$('#b-round').onclick = () => { closeBingo(); newRound(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#bingo').hidden) closeBingo(); else if (!$('#hall').hidden) hall(false); } });
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(fitAll, 120); });
+setInterval(() => { if (!$('#screen-game').hidden) document.querySelectorAll('#feed .t').forEach((el, k) => { const e = S.feed[S.feed.length - 1 - k]; if (e) el.textContent = ago(e.t); }); }, 20000);
+
+/* ---------- Deep-Links: #spiel, #bingo, #beamer, #begriffe ---------- */
+(function route() {
+  const h = location.hash.slice(1);
+  if (['spiel', 'bingo', 'beamer'].includes(h)) {
+    S.room = randomCode(); enterGame(randomName());
+    if (h === 'bingo') [10, 11, 13, 14].forEach((i, k) => setTimeout(() => toggle(i), 250 + k * 220));
+    if (h === 'beamer') hall(true);
+  } else if (h === 'begriffe') { $('#nick').value = randomName(); $('#to-create').click(); }
+})();
+</script>
+</body>
+</html>

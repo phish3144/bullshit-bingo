@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bullshit-Bingo – Designentwürfe</title>
+<style>
+  :root{--bg:#f4f5f7;--card:#fff;--text:#14181f;--muted:#5b6471;--border:#e2e5ea;--accent:#0b7a63}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  main{max-width:1120px;margin:0 auto;padding:40px 20px 60px}
+  h1{font-size:32px;letter-spacing:-.02em;margin:0 0 6px}
+  .lead{color:var(--muted);margin:0 0 30px;max-width:720px}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px;background:#eceef2}
+  .shots img{width:100%;height:220px;object-fit:cover;object-position:left top;border-radius:10px;border:1px solid var(--border);background:#ddd}
+  .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .num{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  h2{margin:0;font-size:21px;letter-spacing:-.01em}
+  p{margin:0;color:var(--muted)}
+  .open{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;margin-top:auto}
+  .open:hover{background:#08664f}
+  .deep{display:flex;flex-wrap:wrap;gap:6px}
+  .deep a{font-size:13px;color:var(--text);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:6px 10px;min-height:32px}
+  .deep a:hover{background:#eef0f3}
+  a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .foot{margin-top:28px;font-size:14px;color:var(--muted)}
+  .foot a{color:var(--accent)}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}.shots img{height:260px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Bullshit-Bingo – drei Designentwürfe</h1>
+  <p class="lead">Klickbare Prototypen mit Mock-Daten (kein Backend). Jeder Entwurf enthält Start/Beitreten, „Begriffe anpassen“ beim Raum-Erstellen, Spielkarte mit echter Linien­erkennung, Mitspieler mit Platzierungen, Live-Feed und den BINGO-Moment. Die Mitspieler werden simuliert und markieren im Hintergrund weiter.</p>
+
+  <div class="grid">
+    <article class="card">
+      <div class="shots"><img src="screenshots/entwurf-1-mobile-4-spiel.png" alt="Entwurf 1, Spielkarte auf dem Smartphone"><img src="screenshots/entwurf-1-desktop-4-spiel.png" alt="Entwurf 1, Spielkarte am Desktop"></div>
+      <div class="body">
+        <span class="num">Entwurf 1</span>
+        <h2>Corporate Camouflage</h2>
+        <p>Sieht aus wie ein ödes Intranet-Tool („B.I.N.G.O.-Portal“) – Satire durch Behörden-UI, mit Esc-Tarnbildschirm (Budget-Tabelle) für den Fall, dass der Chef kommt.</p>
+        <div class="deep"><a href="entwurf-1-corporate-camouflage.html#katalog">Begriffe anpassen</a><a href="entwurf-1-corporate-camouflage.html#spiel">Spiel</a><a href="entwurf-1-corporate-camouflage.html#bingo">BINGO</a><a href="entwurf-1-corporate-camouflage.html#chef">Chef-Modus</a></div>
+        <a class="open" href="entwurf-1-corporate-camouflage.html">Prototyp öffnen</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="shots"><img src="screenshots/entwurf-2-mobile-4-spiel.png" alt="Entwurf 2, Spielkarte auf dem Smartphone"><img src="screenshots/entwurf-2-desktop-4-spiel.png" alt="Entwurf 2, Spielkarte am Desktop"></div>
+      <div class="body">
+        <span class="num">Entwurf 2</span>
+        <h2>Bingohalle / Retro</h2>
+        <p>Laut, bunt, Neon: dicke Stempel, Anzeigetafel, Lauftext und eine übertriebene BINGO-Explosion – plus „Pssst-Modus“ und Hallen-Anzeige für Beamer/TV.</p>
+        <div class="deep"><a href="entwurf-2-bingohalle.html#begriffe">Begriffe anpassen</a><a href="entwurf-2-bingohalle.html#spiel">Spiel</a><a href="entwurf-2-bingohalle.html#bingo">BINGO</a><a href="entwurf-2-bingohalle.html#beamer">Hallen-Anzeige</a></div>
+        <a class="open" href="entwurf-2-bingohalle.html">Prototyp öffnen</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="shots"><img src="screenshots/entwurf-3-mobile-4-spiel.png" alt="Entwurf 3, Spielkarte auf dem Smartphone"><img src="screenshots/entwurf-3-desktop-6-dark.png" alt="Entwurf 3, Spielkarte im Dark Mode am Desktop"></div>
+      <div class="body">
+        <span class="num">Entwurf 3</span>
+        <h2>Clean &amp; Modern</h2>
+        <p>Ruhiges, mobile-first Produkt-Design mit Hell/Dunkel, Diskret-Modus und dem Hinweis „Steht auch auf deiner Karte – markieren?“, wenn andere einen Begriff abhaken.</p>
+        <div class="deep"><a href="entwurf-3-clean-modern.html#begriffe">Begriffe anpassen</a><a href="entwurf-3-clean-modern.html#spiel">Spiel</a><a href="entwurf-3-clean-modern.html#bingo">BINGO</a><a href="entwurf-3-clean-modern.html#dunkel">Dark Mode</a></div>
+        <a class="open" href="entwurf-3-clean-modern.html">Prototyp öffnen</a>
+      </div>
+    </article>
+  </div>
+
+  <p class="foot">Bewertung, Stärken/Schwächen und Empfehlung: <a href="README.md">README.md</a> · Alle Screenshots (Mobil 390×844 und Desktop 1280×800, jeweils @2x): Ordner <a href="screenshots/">screenshots/</a>. Hinweis: Die Sprungmarken (#spiel, #bingo …) greifen beim Laden der Seite – bei geöffnetem Prototyp ggf. neu laden.</p>
+</main>
+</body>
+</html>
