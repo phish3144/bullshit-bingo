@@ -18,6 +18,7 @@ const TEXT: Record<ErrorCode, string> = {
   pool_too_small: "Zu wenige Begriffe für diese Kartengröße.",
   rate_limited: "Langsam! Zu viele Aktionen auf einmal.",
   internal: "Der Server hat sich verschluckt. Bitte nochmal versuchen.",
+  admin_disabled: "Der Admin-Bereich ist noch nicht eingerichtet.",
 };
 
 export function errorText(code: string, serverMessage?: string): string {

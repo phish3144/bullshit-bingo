@@ -6,7 +6,8 @@ import { graphemeCount, hasZalgo, sanitizeText, textKey } from "./names";
 export const TERM_MIN_LENGTH = 2;
 export const TERM_MAX_LENGTH = 48; // graphemes
 export const MAX_CUSTOM_TERMS = 100;
-export const MAX_POOL_TERMS = 200;
+export const MAX_POOL_TERMS = 250; // per room: up to MAX_GLOBAL_ACTIVE_TERMS defaults + MAX_CUSTOM_TERMS own terms
+export const MAX_GLOBAL_ACTIVE_TERMS = 150; // admin-maintained default list, enabled terms
 
 /** Recommended pool size per card size (UI shows a warning below). */
 export const RECOMMENDED_POOL: Record<CardSize, number> = { 5: 40, 4: 28, 3: 18 };

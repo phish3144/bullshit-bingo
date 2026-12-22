@@ -7,7 +7,7 @@ export function apiError(
   c: Context,
   code: ErrorCode,
   message?: string,
-  status?: 400 | 403 | 404 | 409 | 413 | 426 | 429 | 500 | 503,
+  status?: 400 | 401 | 403 | 404 | 409 | 413 | 426 | 429 | 500 | 503,
 ) {
   const body: ApiError = { error: code, message: message ?? ERROR_MESSAGES[code] };
   return c.json(body, status ?? HTTP_STATUS[code]);

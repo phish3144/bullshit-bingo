@@ -124,6 +124,7 @@ export const ERROR_CODES = [
   "pool_too_small",
   "rate_limited",
   "internal", // unexpected server error (HTTP 500/503); safe to retry
+  "admin_disabled", // admin mode not configured (no ADMIN_PASSWORD secret) → HTTP 503
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

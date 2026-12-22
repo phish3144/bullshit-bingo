@@ -18,6 +18,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   pool_too_small: "Zu wenige Begriffe für diese Kartengröße.",
   rate_limited: "Zu viele Anfragen – bitte kurz warten.",
   internal: "Da ist etwas schiefgelaufen. Bitte nochmal versuchen.",
+  admin_disabled: "Der Admin-Bereich ist noch nicht eingerichtet.",
 };
 
 /** Expected, user-facing failure. Thrown inside room handlers and turned into `error` / ApiError. */
@@ -30,7 +31,7 @@ export class AppError extends Error {
   }
 }
 
-export const HTTP_STATUS: Record<ErrorCode, 400 | 403 | 404 | 409 | 413 | 429 | 500> = {
+export const HTTP_STATUS: Record<ErrorCode, 400 | 401 | 403 | 404 | 409 | 413 | 429 | 500 | 503> = {
   bad_request: 400,
   too_large: 413,
   not_authenticated: 403,
@@ -47,4 +48,5 @@ export const HTTP_STATUS: Record<ErrorCode, 400 | 403 | 404 | 409 | 413 | 429 | 
   pool_too_small: 400,
   rate_limited: 429,
   internal: 500,
+  admin_disabled: 503,
 };
