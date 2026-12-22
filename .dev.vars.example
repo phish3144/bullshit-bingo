@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local dev/E2E. Production: Cloudflare secret ADMIN_PASSWORD (set by the deploy workflow from the GitHub secret).
+ADMIN_PASSWORD=dev-admin
