@@ -130,6 +130,7 @@ describe("error codes", () => {
         "pool_too_small",
         "rate_limited",
         "internal",
+        "admin_disabled",
       ]),
     );
   });

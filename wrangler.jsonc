@@ -9,9 +9,13 @@
     "run_worker_first": ["/api/*"]
   },
   "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "RoomDO" }]
+    "bindings": [
+      { "name": "ROOMS", "class_name": "RoomDO" },
+      // Singleton "hall": room directory, leaderboard, global term list and defaults for new rooms.
+      { "name": "HALL", "class_name": "HallDO" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomDO"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomDO"] }, { "tag": "v2", "new_sqlite_classes": ["HallDO"] }],
   // Workers Rate Limiting binding: counted per Cloudflare location, approximate. Locally simulated by Miniflare.
   // Key = CF-Connecting-IP (never stored). Periods may only be 10 or 60 seconds.
   "ratelimits": [
@@ -19,10 +23,17 @@
     // Lookup + join. Colleagues often share one office/VPN IP: 50 people × (info + join) = 100.
     { "name": "RL_JOIN", "namespace_id": "1002", "simple": { "limit": 100, "period": 60 } },
     // WebSocket upgrades incl. reconnects (e.g. everyone reconnecting after a deploy), separate from joins.
-    { "name": "RL_WS", "namespace_id": "1003", "simple": { "limit": 300, "period": 60 } }
+    { "name": "RL_WS", "namespace_id": "1003", "simple": { "limit": 300, "period": 60 } },
+    // Admin login attempts (password guessing).
+    { "name": "RL_ADMIN", "namespace_id": "1004", "simple": { "limit": 5, "period": 60 } },
+    // Public reads /api/config, /api/rooms, /api/leaderboard: the home page polls the room list every 5 s and
+    // a whole office may share one IP (50 people × 12/min = 600).
+    { "name": "RL_READ", "namespace_id": "1005", "simple": { "limit": 600, "period": 60 } }
   ],
+  // Secret ADMIN_PASSWORD (not a var): `wrangler secret put ADMIN_PASSWORD` (the deploy workflow does this from the
+  // GitHub secret of the same name), locally `.dev.vars`. Unset or empty → the admin area answers 503.
   "vars": {
-    // Durable Object jurisdiction for rooms. Must be fixed before the first deploy (same name in another
+    // Durable Object jurisdiction for rooms and the hall. Must be fixed before the first deploy (same name in another
     // jurisdiction = different object). workerd (vite dev, vitest) does not implement jurisdictions; the worker then
     // falls back to the plain namespace. Set to "" to disable explicitly.
     "ROOM_JURISDICTION": "eu",

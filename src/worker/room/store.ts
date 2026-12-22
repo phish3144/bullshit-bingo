@@ -13,6 +13,8 @@ export interface RoomRecord {
   seq: number; // last assigned broadcast sequence number
   locked: boolean; // M2
   schemaVersion: number;
+  ttlMs?: number; // inactivity TTL (GlobalDefaults.roomTtlHours at creation); missing → ROOM_TTL_MS
+  listedAt?: number; // last directory report to the hall (epoch ms)
 }
 
 export type PlayerStatus = "active" | "kicked" | "left";
@@ -278,6 +280,11 @@ export class RoomStore {
   /** Cards with a bingo, ordered by place. */
   winningCards(roundNo: number): CardRow[] {
     return this.all(`SELECT * FROM cards WHERE round_no = ? AND place IS NOT NULL ORDER BY place`, roundNo).map(toCard);
+  }
+
+  /** Players with a card in this round (incl. players who left or were kicked since). */
+  countCards(roundNo: number): number {
+    return num(this.first(`SELECT COUNT(*) AS n FROM cards WHERE round_no = ?`, roundNo)?.n);
   }
 
   countWinners(roundNo: number): number {

@@ -8,7 +8,7 @@
 import type { MiddlewareHandler } from "hono";
 import { apiError } from "./respond";
 
-export type RateLimitBinding = "RL_CREATE" | "RL_JOIN" | "RL_WS";
+export type RateLimitBinding = "RL_CREATE" | "RL_JOIN" | "RL_WS" | "RL_ADMIN" | "RL_READ";
 
 let warned = false;
 function warnOnce(msg: string, err?: unknown): void {

@@ -1,19 +1,24 @@
-// Worker entry: thin HTTP layer (Hono). Rate limits, origin check, validation, then RPC / fetch to the room DO.
-// See docs/PLAN.md §5.2 and src/shared/api.ts for the contract.
-import { type Context, Hono } from "hono";
-import type { CreateRoomResponse } from "../shared/api";
+// Worker entry: thin HTTP layer (Hono). Rate limits, origin check, validation, then RPC / fetch to the room DO
+// or the hall DO. See docs/PLAN.md §5.2 and src/shared/api.ts for the contract.
+import { Hono } from "hono";
+import { type CreateRoomResponse, GLOBAL_DEFAULTS_INITIAL } from "../shared/api";
+import { ACTIVE_DEFAULT_TERMS } from "../shared/data/default-terms.de";
 import { parseCreateRoomRequest, parseJoinRequest } from "../shared/protocol.schema";
 import { generateRoomCode, parseRoomCode } from "../shared/roomcode";
+import { adminRoutes } from "./api/admin";
+import { hallRoutes } from "./api/hall";
 import { HTTP_STATUS } from "./errors";
+import { hoursToMs } from "./hall/defaults";
+import type { RoomSetup } from "./hall/types";
+import { invalid, readJson } from "./http/body";
 import { isOriginAllowed } from "./http/origin";
 import { rateLimit } from "./http/ratelimit";
 import { apiError } from "./http/respond";
-import { roomStub } from "./rooms";
+import { hallStub, roomStub } from "./stubs";
 
+export { HallDO } from "./hall-do";
 export { RoomDO } from "./room-do";
 
-/** Max accepted JSON body for POST requests (100 custom terms à 48 chars fit easily). */
-const MAX_BODY_BYTES = 32 * 1024;
 const CREATE_ATTEMPTS = 5;
 
 type Env_ = { Bindings: Env };
@@ -29,20 +34,21 @@ app.use("/api/*", async (c, next) => {
 
 app.get("/api/health", (c) => c.json({ ok: true }));
 
-async function readJson(c: Context<Env_>): Promise<{ ok: true; body: unknown } | { ok: false; res: Response }> {
-  const length = Number(c.req.header("Content-Length") ?? "0");
-  if (length > MAX_BODY_BYTES) return { ok: false, res: apiError(c, "too_large", "Die Anfrage ist zu groß.") };
-  const text = await c.req.text();
-  if (text.length > MAX_BODY_BYTES) return { ok: false, res: apiError(c, "too_large", "Die Anfrage ist zu groß.") };
-  try {
-    return { ok: true, body: JSON.parse(text) };
-  } catch {
-    return { ok: false, res: apiError(c, "bad_request", "Ungültiges JSON.") };
-  }
-}
+// Public hall reads (GET /api/config, /api/rooms, /api/leaderboard) and the admin API.
+app.route("/api", hallRoutes);
+app.route("/api/admin", adminRoutes);
 
-function invalid(c: Context<Env_>, path: string): Response {
-  return apiError(c, "bad_request", path ? `Ungültige Anfrage (${path}).` : "Ungültige Anfrage.");
+/** Current global terms + defaults. If the hall is unreachable, rooms still work with the bundled list. */
+async function roomSetup(env: Env): Promise<RoomSetup> {
+  try {
+    return await hallStub(env).roomSetup();
+  } catch (err) {
+    console.error("[hall] roomSetup failed – using bundled defaults", err);
+    return {
+      terms: ACTIVE_DEFAULT_TERMS.map(({ id, text }) => ({ id, text })),
+      defaults: { ...GLOBAL_DEFAULTS_INITIAL },
+    };
+  }
 }
 
 app.post("/api/rooms", rateLimit("RL_CREATE"), async (c) => {
@@ -50,9 +56,16 @@ app.post("/api/rooms", rateLimit("RL_CREATE"), async (c) => {
   if (!read.ok) return read.res;
   const parsed = parseCreateRoomRequest(read.body);
   if (!parsed.ok) return invalid(c, parsed.path);
+  const setup = await roomSetup(c.env);
   for (let attempt = 0; attempt < CREATE_ATTEMPTS; attempt++) {
     const code = generateRoomCode();
-    const res = await roomStub(c.env, code).createRoom({ ...parsed.value, code });
+    const res = await roomStub(c.env, code).createRoom({
+      ...parsed.value,
+      code,
+      globalTerms: setup.terms,
+      defaultMaxPlayers: setup.defaults.maxPlayers,
+      ttlMs: hoursToMs(setup.defaults.roomTtlHours),
+    });
     if (res.ok) {
       const body: CreateRoomResponse = { code, ...res.value };
       return c.json(body, 201);

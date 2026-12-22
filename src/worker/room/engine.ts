@@ -3,10 +3,16 @@
 // Processing rule (docs/PLAN.md §5.6): validate → write SQLite (one transactionSync) → seq++ → broadcast → ack.
 // Outgoing messages are collected in an Outbox and only delivered after the transaction committed.
 // The only `await`s in a handler happen before any state is read (token hashing) or after delivery (alarm).
-import type { CreateRoomRequest, JoinRequest, JoinResponse, RoomInfoResponse } from "../../shared/api";
+import type {
+  AdminRoomResponse,
+  CreateRoomRequest,
+  JoinRequest,
+  JoinResponse,
+  RoomInfoResponse,
+} from "../../shared/api";
 import { cardSignature, generateCard, hasFreeCenter } from "../../shared/card";
 import { AVATAR_COLOR_IDS, AVATAR_EMOJIS } from "../../shared/data/avatars";
-import { ACTIVE_DEFAULT_TERMS, DEFAULT_TERMS } from "../../shared/data/default-terms.de";
+import { ACTIVE_DEFAULT_TERMS } from "../../shared/data/default-terms.de";
 import type {
   FeedEvent,
   FeedEventType,
@@ -39,6 +45,8 @@ import {
 } from "../../shared/terms";
 import { hashToken, newConnId, newPlayerId, newTermId, newToken } from "../crypto";
 import { AppError, ERROR_MESSAGES } from "../errors";
+import { type BingoReport, type HallReporter, type ListingReport, NO_REPORTER } from "../hall/types";
+import type { RpcResult } from "../rpc";
 import {
   ACTIVITY_WRITE_INTERVAL_MS,
   DEFAULT_MAX_PLAYERS,
@@ -49,7 +57,6 @@ import {
   PENDING_TIMEOUT_MS,
   PRESENCE_CHECK_THROTTLE_MS,
   ROOM_MAX_AGE_MS,
-  ROOM_TTL_MS,
   SCHEMA_VERSION,
   SEEN_UPDATE_MS,
   STALE_SOCKET_MS,
@@ -57,16 +64,32 @@ import {
   SWEEP_INTERVAL_MS,
   TITLE_MAX_LENGTH,
 } from "./constants";
-import { handleMessage } from "./handlers";
+import { handleMessage, removePlayer } from "./handlers";
 import { SocketLimiter } from "./limiter";
 import { closeSocket, getAttachment, isOpen, Outbox, type SocketAttachment, sendJson, setAttachment } from "./sockets";
 import { type CardRow, type PlayerRow, type RoomRecord, RoomStore, type RoundRow, type TermRow } from "./store";
-import { cardView, playerSummary, progressOf, roomView, roundView, termView, winnerOf } from "./views";
+import {
+  cardView,
+  listingOf,
+  playerSummary,
+  progressOf,
+  roomView,
+  roundView,
+  termView,
+  ttlOf,
+  winnerOf,
+} from "./views";
 
-export type RpcResult<T> = { ok: true; value: T } | { ok: false; error: ErrorCode | "conflict"; message: string };
+export type { RpcResult };
 
 export interface CreateRoomInput extends CreateRoomRequest {
   code: string;
+  /** Enabled global default terms in display order (from the hall). Missing → the bundled list. */
+  globalTerms?: { id: TermId; text: string }[];
+  /** GlobalDefaults.maxPlayers: used when the request has no maxPlayers. */
+  defaultMaxPlayers?: number;
+  /** Inactivity TTL of this room (GlobalDefaults.roomTtlHours). Missing → 24 h. */
+  ttlMs?: number;
 }
 
 export interface CreateRoomOutput {
@@ -97,8 +120,15 @@ export class RoomEngine {
   private alarmDirty = false;
   /** Messages that arrive while a socket's `hello` is still being verified (token hashing is async). */
   private readonly helloQueue = new Map<string, (string | ArrayBuffer)[]>();
+  /** Directory listing changed in the current transaction → report to the hall after commit. */
+  private listingDirty = false;
+  private lastListingAt = 0;
+  private pendingBingos: BingoReport[] = [];
 
-  constructor(private readonly ctx: DurableObjectState) {
+  constructor(
+    private readonly ctx: DurableObjectState,
+    private readonly hall: HallReporter = NO_REPORTER,
+  ) {
     this.store = new RoomStore(ctx.storage.sql);
   }
 
@@ -110,7 +140,11 @@ export class RoomEngine {
   load(): RoomRecord | null {
     if (this.room === undefined) {
       this.room = this.store.hasSchema() ? this.store.readRoom() : null;
-      if (this.room) this.persistedActivityAt = this.room.lastActivityAt;
+      if (this.room) {
+        this.persistedActivityAt = this.room.lastActivityAt;
+        // Survives hibernation, so a woken room does not re-report on its first message.
+        this.lastListingAt = Math.max(this.lastListingAt, this.room.listedAt ?? 0);
+      }
     }
     return this.room;
   }
@@ -148,6 +182,8 @@ export class RoomEngine {
     if (now - room.lastActivityAt >= SWEEP_IDLE_CUTOFF_MS) this.alarmDirty = true; // restart presence sweeps
     room.lastActivityAt = Math.max(room.lastActivityAt, now);
     if (room.lastActivityAt - this.persistedActivityAt >= ACTIVITY_WRITE_INTERVAL_MS) this.saveRoom();
+    // Keep the directory entry fresh so active rooms never look stale (at most every 5 minutes).
+    if (now - this.lastListingAt >= ACTIVITY_WRITE_INTERVAL_MS) this.listingDirty = true;
   }
 
   terms(): Map<TermId, TermRow> {
@@ -178,10 +214,52 @@ export class RoomEngine {
       result = this.ctx.storage.transactionSync(() => fn(out));
     } catch (e) {
       this.invalidate();
+      this.listingDirty = false;
+      this.pendingBingos = [];
       throw e;
     }
     this.deliver(out);
+    this.flushHall();
     return { result, out };
+  }
+
+  // =====================================================================================================
+  // Hall reports (room directory, leaderboard). Only sent after commit; fire-and-forget.
+  // =====================================================================================================
+
+  /** Something shown in the room directory changed (players, host, phase/round, settings). */
+  markListingDirty(): void {
+    this.listingDirty = true;
+  }
+
+  queueBingo(report: BingoReport): void {
+    this.pendingBingos.push(report);
+  }
+
+  /** Directory entry of this room as of now. */
+  listing(updatedAt: number): ListingReport {
+    const room = this.requireRoom();
+    const hostName = this.store.getPlayer(room.hostId)?.name ?? "?";
+    return { ...listingOf(room, hostName, this.store.countActivePlayers(), updatedAt), ttlMs: ttlOf(room) };
+  }
+
+  private flushHall(): void {
+    const bingos = this.pendingBingos;
+    const dirty = this.listingDirty;
+    this.pendingBingos = [];
+    this.listingDirty = false;
+    try {
+      const room = dirty ? this.load() : null;
+      if (room) {
+        const now = Date.now();
+        this.lastListingAt = now;
+        room.listedAt = now; // persisted with the next room write (every event, or touch() every 5 min)
+        this.hall.upsertRoom(this.listing(now));
+      }
+      for (const b of bingos) this.hall.reportBingo(b);
+    } catch (e) {
+      console.error("[hall] report failed", e);
+    }
   }
 
   /** Appends a feed event (own seq) to the ring buffer and returns it. */
@@ -400,6 +478,7 @@ export class RoomEngine {
     this.store.insertRound(round);
     room.phase = "playing";
     room.currentRound = round.no;
+    this.listingDirty = true;
     const signatures = new Set<string>();
     for (const p of this.store.activePlayers()) this.dealCard(round, p.id, signatures);
 
@@ -440,6 +519,7 @@ export class RoomEngine {
     const ev = this.emit("hostChanged", { from, to: to.id, toName: to.name, reason }, now);
     this.broadcastRoom(out, ev.seq, ev);
     this.alarmDirty = true;
+    this.listingDirty = true;
   }
 
   /** Host offline for ≥ 90 s (or gone) and someone else online → the longest-present online player becomes host. */
@@ -538,7 +618,7 @@ export class RoomEngine {
 
   nextAlarmAt(now: number): number {
     const room = this.requireRoom();
-    let next = Math.min(room.lastActivityAt + ROOM_TTL_MS, room.createdAt + ROOM_MAX_AGE_MS);
+    let next = Math.min(room.lastActivityAt + ttlOf(room), room.createdAt + ROOM_MAX_AGE_MS);
     const players = this.store.activePlayers();
     const host = players.find((p) => p.id === room.hostId);
     const othersOnline = players.some((p) => p.id !== room.hostId && p.online);
@@ -563,7 +643,7 @@ export class RoomEngine {
     const room = this.load();
     if (!room) return;
     const now = Date.now();
-    if (now >= room.lastActivityAt + ROOM_TTL_MS || now >= room.createdAt + ROOM_MAX_AGE_MS) {
+    if (now >= room.lastActivityAt + ttlOf(room) || now >= room.createdAt + ROOM_MAX_AGE_MS) {
       await this.destroy(CLOSE_CODES.ROOM_GONE, "room expired");
       return;
     }
@@ -575,8 +655,9 @@ export class RoomEngine {
     await this.ctx.storage.setAlarm(this.nextAlarmAt(now));
   }
 
-  /** Closes every socket and deletes all storage (incl. the alarm). */
+  /** Closes every socket, deletes all storage (incl. the alarm) and removes the room from the directory. */
   async destroy(code: number, reason: string): Promise<void> {
+    const roomCode = this.load()?.code ?? null;
     for (const ws of this.ctx.getWebSockets()) closeSocket(ws, code, reason);
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
@@ -584,6 +665,15 @@ export class RoomEngine {
     this.termCache = null;
     this.eventCount = null;
     this.limiter.clear();
+    this.listingDirty = false;
+    this.pendingBingos = [];
+    if (roomCode) {
+      try {
+        this.hall.removeRoom(roomCode);
+      } catch (e) {
+        console.error("[hall] remove report failed", e);
+      }
+    }
   }
 
   // =====================================================================================================
@@ -617,10 +707,10 @@ export class RoomEngine {
         title: this.normalizeTitle(input.settings.title),
         cardSize: input.settings.cardSize,
         freeCenter: input.settings.freeCenter,
-        maxPlayers: input.settings.maxPlayers ?? DEFAULT_MAX_PLAYERS,
+        maxPlayers: input.settings.maxPlayers ?? input.defaultMaxPlayers ?? DEFAULT_MAX_PLAYERS,
       };
       const hostId = newPlayerId();
-      const terms = this.initialTerms(input.terms, hostId, settings);
+      const terms = this.initialTerms(input.terms, input.globalTerms ?? ACTIVE_DEFAULT_TERMS, hostId, settings);
 
       this.run(() => {
         this.store.createSchema();
@@ -650,27 +740,35 @@ export class RoomEngine {
           seq: 0,
           locked: false,
           schemaVersion: SCHEMA_VERSION,
+          ...(input.ttlMs !== undefined && input.ttlMs > 0 ? { ttlMs: input.ttlMs } : {}),
         };
         this.saveRoom();
+        this.listingDirty = true;
       });
       await this.scheduleAlarm(now);
       return { playerId: hostId, token, name: name.name };
     });
   }
 
-  private initialTerms(input: CreateRoomRequest["terms"], hostId: PlayerId, settings: RoomSettings): TermRow[] {
-    const known = new Set(DEFAULT_TERMS.map((t) => t.id));
+  /**
+   * Room pool = the enabled global terms (host-deselected ones stored disabled) + the host's own terms.
+   * `disabledDefaults` ids that are not in the global list are ignored: the admin may have deleted or disabled a
+   * term after the client loaded /api/config, and leaving it out is exactly what the host wanted anyway.
+   */
+  private initialTerms(
+    input: CreateRoomRequest["terms"],
+    globalTerms: readonly { id: TermId; text: string }[],
+    hostId: PlayerId,
+    settings: RoomSettings,
+  ): TermRow[] {
     const disabled = new Set(input.disabledDefaults);
-    for (const id of disabled) {
-      if (!known.has(id)) throw new AppError("terms_invalid", `Unbekannter Standardbegriff „${id}“.`);
-    }
     const rows: TermRow[] = [];
     const keys = new Set<string>();
-    for (const d of ACTIVE_DEFAULT_TERMS) {
+    for (const d of globalTerms) {
       const check = validateTerm(d.text);
-      if (!check.ok || keys.has(check.key)) continue; // defaults are unit-tested to be valid and distinct
+      if (!check.ok || keys.has(check.key)) continue; // the hall keeps them valid and distinct
       keys.add(check.key);
-      // Trusted text from the bundled list, stored verbatim (NFKC would turn "…" into "...").
+      // Trusted text from the hall / bundled list, stored verbatim (NFKC would turn "…" into "...").
       rows.push({
         id: d.id,
         text: d.text,
@@ -742,6 +840,7 @@ export class RoomEngine {
         };
         this.store.insertPlayer(player, tokenHash);
         this.touch(now);
+        this.listingDirty = true;
         const round = this.currentRound();
         if (round) this.dealCard(round, player.id, this.signatures(round.no)); // late joiners play immediately
         const ev = this.emit("joined", { playerId: player.id, name: player.name }, now);
@@ -752,6 +851,46 @@ export class RoomEngine {
       });
       return result;
     });
+  }
+
+  // =====================================================================================================
+  // RPC: admin (the worker checked the admin token)
+  // =====================================================================================================
+
+  adminInfo(): AdminRoomResponse | null {
+    const room = this.load();
+    if (!room) return null;
+    const { ttlMs: _ttl, ...listing } = this.listing(room.lastActivityAt);
+    return {
+      room: listing,
+      players: this.store
+        .activePlayers()
+        .map((p) => ({ id: p.id, name: p.name, isHost: p.id === room.hostId, online: p.online })),
+    };
+  }
+
+  /** Same effects as host:kick (feed event, 4003 for the target's sockets, host succession). */
+  async adminKick(playerId: PlayerId): Promise<RpcResult<null>> {
+    const now = Date.now();
+    const res = await this.rpc(() => {
+      this.run((out) => {
+        this.requireRoom();
+        const target = this.store.getPlayer(playerId);
+        if (target?.status !== "active") throw new AppError("bad_request", "Diese Person ist nicht (mehr) im Raum.");
+        removePlayer(this, target, "kicked", now, out);
+        out.closePlayer(target.id, CLOSE_CODES.KICKED, "kicked");
+      });
+      return null;
+    });
+    if (this.alarmDirty && this.load()) await this.scheduleAlarm(now);
+    return res;
+  }
+
+  /** Same as host:close: sockets get 4004, storage is deleted, the directory entry removed. False if unknown. */
+  async adminClose(): Promise<boolean> {
+    if (!this.load()) return false;
+    await this.destroy(CLOSE_CODES.ROOM_GONE, "room closed");
+    return true;
   }
 
   // =====================================================================================================

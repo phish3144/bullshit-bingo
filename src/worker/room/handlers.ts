@@ -126,6 +126,14 @@ function mark(e: RoomEngine, c: Client, msg: Msg<"mark">, now: number, out: Outb
   out.all({ t: "marked", seq: ev.seq, ev, progress: progressOf(card, round) });
 
   if (isBingo && card.place !== null && card.line) {
+    e.queueBingo({
+      roomCode: e.requireRoom().code,
+      roundNo: round.no,
+      playerId: c.player.id,
+      name,
+      place: card.place,
+      playersInRound: e.store.countCards(round.no),
+    });
     const bev = e.emit(
       "bingo",
       { playerId: c.player.id, name, place: card.place, line: card.line, elapsedMs: now - round.startedAt },
@@ -175,6 +183,7 @@ function rename(e: RoomEngine, c: Client, msg: Msg<"rename">, now: number, out: 
     throw new AppError("name_taken", `„${check.name}“ ist schon vergeben. Wie wäre es mit „${suggestion}“?`);
   }
   e.store.renamePlayer(c.player.id, check.name, check.key);
+  if (e.requireRoom().hostId === c.player.id) e.markListingDirty(); // host name is shown in the directory
   const from = c.player.name;
   const player: PlayerRow = { ...c.player, name: check.name, nameKey: check.key };
   const ev = e.emit("renamed", { playerId: player.id, from, to: player.name }, now);
@@ -200,8 +209,10 @@ function leave(e: RoomEngine, c: Client, now: number, out: Outbox): void {
   out.closePlayer(c.player.id, 1000, "left");
 }
 
-function removePlayer(e: RoomEngine, p: PlayerRow, reason: "left" | "kicked", now: number, out: Outbox): void {
+/** Leave / kick (host or admin): feed event, `playerLeft`, host succession. The caller closes the sockets. */
+export function removePlayer(e: RoomEngine, p: PlayerRow, reason: "left" | "kicked", now: number, out: Outbox): void {
   e.store.setStatus(p.id, reason, now);
+  e.markListingDirty();
   const ev = e.emit("left", { playerId: p.id, name: p.name, reason }, now);
   out.all({ t: "playerLeft", seq: ev.seq, playerId: p.id, ev });
   if (e.requireRoom().hostId === p.id) {
@@ -252,6 +263,7 @@ function hostSettings(e: RoomEngine, c: Client, msg: Msg<"host:settings">, out: 
     e.checkPool(next.cardSize, hasFreeCenter(next.cardSize as CardSize, next.freeCenter), e.termCount());
   }
   room.settings = next;
+  e.markListingDirty();
   e.broadcastRoom(out, e.nextSeq());
   ack(c, msg.cid, out);
 }

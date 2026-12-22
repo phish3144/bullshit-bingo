@@ -2,7 +2,17 @@
 // Shapes are checked here; semantic rules (name rules, term rules, palette, pool size) live in names.ts/terms.ts
 // and in the RoomDO. Unknown object keys are stripped (v.object), unknown message types are rejected.
 import * as v from "valibot";
-import type { CreateRoomRequest, JoinRequest } from "./api";
+import type {
+  AdminKickRequest,
+  AdminLoginRequest,
+  AdminMergeRequest,
+  AdminTermCreate,
+  AdminTermPatch,
+  CreateRoomRequest,
+  GlobalDefaults,
+  JoinRequest,
+} from "./api";
+import { TERM_CATEGORIES, type TermCategory } from "./data/default-terms.de";
 import type { ClientMessage } from "./protocol";
 
 // Raw string limits are generous: the semantic checks (graphemes after normalisation) are stricter.
@@ -81,6 +91,36 @@ export const JoinRequestSchema = v.object({
   emoji: v.optional(v.nullable(Emoji)),
 });
 
+// ---------- hall / admin (src/shared/api.ts, "Hall" block) ----------
+
+/** Bounds of GlobalDefaults (admin settings). */
+export const GLOBAL_DEFAULT_BOUNDS = {
+  maxPlayers: { min: 2, max: 100 },
+  roomTtlHours: { min: 1, max: 168 },
+  minPlayersForLeaderboard: { min: 1, max: 10 },
+} as const;
+
+const TermCategorySchema = v.picklist(TERM_CATEGORIES.map((c) => c.id) as [TermCategory, ...TermCategory[]]);
+const LeaderboardKey = v.pipe(v.string(), v.minLength(1), v.maxLength(128));
+const b = GLOBAL_DEFAULT_BOUNDS;
+
+export const AdminLoginRequestSchema = v.object({ password: v.pipe(v.string(), v.maxLength(256)) });
+export const AdminKickRequestSchema = v.object({ playerId: Id });
+export const AdminTermCreateSchema = v.object({ text: RawText, category: TermCategorySchema });
+export const AdminTermPatchSchema = v.object({
+  text: v.optional(RawText),
+  category: v.optional(TermCategorySchema),
+  enabled: v.optional(v.boolean()),
+});
+export const GlobalDefaultsPatchSchema = v.object({
+  cardSize: v.optional(CardSizeSchema),
+  freeCenter: v.optional(v.boolean()),
+  maxPlayers: v.optional(int(b.maxPlayers.min, b.maxPlayers.max)),
+  roomTtlHours: v.optional(int(b.roomTtlHours.min, b.roomTtlHours.max)),
+  minPlayersForLeaderboard: v.optional(int(b.minPlayersForLeaderboard.min, b.minPlayersForLeaderboard.max)),
+});
+export const AdminMergeRequestSchema = v.object({ from: LeaderboardKey, into: LeaderboardKey });
+
 // ---------- compile-time checks: schemas ⇔ contract types ----------
 
 type Expect<T extends true> = T;
@@ -92,6 +132,15 @@ export type SchemaContractChecks = [
   Expect<Extends<CreateRoomRequest, v.InferInput<typeof CreateRoomRequestSchema>>>,
   Expect<Extends<v.InferOutput<typeof JoinRequestSchema>, JoinRequest>>,
   Expect<Extends<JoinRequest, v.InferInput<typeof JoinRequestSchema>>>,
+  Expect<Extends<v.InferOutput<typeof AdminLoginRequestSchema>, AdminLoginRequest>>,
+  Expect<Extends<v.InferOutput<typeof AdminKickRequestSchema>, AdminKickRequest>>,
+  Expect<Extends<v.InferOutput<typeof AdminTermCreateSchema>, AdminTermCreate>>,
+  Expect<Extends<AdminTermCreate, v.InferInput<typeof AdminTermCreateSchema>>>,
+  Expect<Extends<v.InferOutput<typeof AdminTermPatchSchema>, AdminTermPatch>>,
+  Expect<Extends<AdminTermPatch, v.InferInput<typeof AdminTermPatchSchema>>>,
+  Expect<Extends<v.InferOutput<typeof GlobalDefaultsPatchSchema>, Partial<GlobalDefaults>>>,
+  Expect<Extends<Partial<GlobalDefaults>, v.InferInput<typeof GlobalDefaultsPatchSchema>>>,
+  Expect<Extends<v.InferOutput<typeof AdminMergeRequestSchema>, AdminMergeRequest>>,
 ];
 
 // ---------- helpers ----------
@@ -117,3 +166,16 @@ export function parseCreateRoomRequest(input: unknown): ParseResult<CreateRoomRe
 export function parseJoinRequest(input: unknown): ParseResult<JoinRequest> {
   return parseWith(JoinRequestSchema as v.GenericSchema<unknown, JoinRequest>, input);
 }
+
+export const parseAdminLogin = (input: unknown) =>
+  parseWith(AdminLoginRequestSchema as v.GenericSchema<unknown, AdminLoginRequest>, input);
+export const parseAdminKick = (input: unknown) =>
+  parseWith(AdminKickRequestSchema as v.GenericSchema<unknown, AdminKickRequest>, input);
+export const parseAdminTermCreate = (input: unknown) =>
+  parseWith(AdminTermCreateSchema as v.GenericSchema<unknown, AdminTermCreate>, input);
+export const parseAdminTermPatch = (input: unknown) =>
+  parseWith(AdminTermPatchSchema as v.GenericSchema<unknown, AdminTermPatch>, input);
+export const parseGlobalDefaultsPatch = (input: unknown) =>
+  parseWith(GlobalDefaultsPatchSchema as v.GenericSchema<unknown, Partial<GlobalDefaults>>, input);
+export const parseAdminMerge = (input: unknown) =>
+  parseWith(AdminMergeRequestSchema as v.GenericSchema<unknown, AdminMergeRequest>, input);

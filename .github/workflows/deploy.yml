@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 15
     env:
       HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      HAS_ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD != '' }}
     steps:
       - name: Skip without Cloudflare secrets
         if: env.HAS_TOKEN != 'true'
@@ -39,3 +40,15 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           packageManager: pnpm
           command: deploy
+      # Admin area: copy the GitHub secret ADMIN_PASSWORD into the Worker secret of the same name (value via stdin,
+      # never echoed). Without the GitHub secret the Worker keeps whatever secret it has (none → admin answers 503).
+      - name: Set ADMIN_PASSWORD Worker secret
+        if: env.HAS_TOKEN == 'true' && env.HAS_ADMIN_PASSWORD == 'true'
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: printf '%s' "$ADMIN_PASSWORD" | pnpm exec wrangler secret put ADMIN_PASSWORD
+      - name: No ADMIN_PASSWORD secret
+        if: env.HAS_TOKEN == 'true' && env.HAS_ADMIN_PASSWORD != 'true'
+        run: echo "::notice::GitHub secret ADMIN_PASSWORD not set – Worker secret left unchanged (admin area disabled unless set otherwise)."

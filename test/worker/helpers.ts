@@ -1,6 +1,14 @@
 // Helpers for worker integration tests: HTTP calls through the real worker, WebSocket clients, unique rooms/IPs.
-import { exports } from "cloudflare:workers";
-import type { CreateRoomRequest, CreateRoomResponse, JoinResponse } from "../../src/shared/api";
+import { env, exports } from "cloudflare:workers";
+import type {
+  AdminLoginResponse,
+  CreateRoomRequest,
+  CreateRoomResponse,
+  JoinResponse,
+  LeaderboardResponse,
+  RoomListing,
+  RoomListResponse,
+} from "../../src/shared/api";
 import type { ServerMessage, WelcomeMessage } from "../../src/shared/protocol";
 
 export const ORIGIN = "https://bingo.test";
@@ -166,3 +174,56 @@ export async function waitFor(cond: () => boolean | Promise<boolean>, timeoutMs 
 
 let cidCounter = 0;
 export const cid = (): string => `c${++cidCounter}`;
+
+// ---------- hall & admin ----------
+
+/** Same value as the ADMIN_PASSWORD miniflare binding in vitest.config.ts. */
+export const ADMIN_PASSWORD = "test-admin-pw";
+
+/** The singleton hall (workerd has no jurisdictions, so the worker uses the plain namespace too). */
+export const hall = () => env.HALL.getByName("hall");
+
+export async function adminToken(): Promise<string> {
+  const res = await api("/api/admin/login", { method: "POST", body: JSON.stringify({ password: ADMIN_PASSWORD }) });
+  if (res.status !== 200) throw new Error(`admin login failed: ${res.status} ${await res.text()}`);
+  return ((await res.json()) as AdminLoginResponse).token;
+}
+
+/** Admin request with a bearer token (logs in once per test file). */
+let cachedToken: string | null = null;
+export async function adminApi(path: string, init: RequestInit & { ip?: string } = {}): Promise<Response> {
+  cachedToken ??= await adminToken();
+  const headers = new Headers(init.headers);
+  if (!headers.has("Authorization")) headers.set("Authorization", `Bearer ${cachedToken}`);
+  return api(`/api/admin${path}`, { ...init, headers });
+}
+
+export async function listedRooms(): Promise<RoomListing[]> {
+  const res = await api("/api/rooms");
+  if (res.status !== 200) throw new Error(`room list failed: ${res.status}`);
+  return ((await res.json()) as RoomListResponse).rooms;
+}
+
+/** Waits until the directory entry of `code` satisfies `pred` (rooms report to the hall asynchronously). */
+export async function waitForListing(
+  code: string,
+  pred: (l: RoomListing | undefined) => boolean,
+  timeoutMs = 3000,
+): Promise<RoomListing | undefined> {
+  let last: RoomListing | undefined;
+  await waitFor(async () => {
+    last = (await listedRooms()).find((r) => r.code === code);
+    return pred(last);
+  }, timeoutMs);
+  return last;
+}
+
+export async function leaderboard(): Promise<LeaderboardResponse> {
+  const res = await api("/api/leaderboard");
+  if (res.status !== 200) throw new Error(`leaderboard failed: ${res.status}`);
+  return (await res.json()) as LeaderboardResponse;
+}
+
+/** Unique player name per test (the leaderboard is shared by all tests of a file). */
+export const uniqueName = (base: string): string =>
+  `${base} ${Array.from(crypto.getRandomValues(new Uint8Array(3)), (b) => String.fromCharCode(97 + (b % 26))).join("")}`;

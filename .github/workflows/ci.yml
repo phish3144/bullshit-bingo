@@ -25,6 +25,8 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
+      # Local admin password for the dev server (the E2E admin test logs in with it). Never a real secret.
+      - run: echo "ADMIN_PASSWORD=dev-admin" > .dev.vars
       - run: pnpm test:e2e
         env:
           CI: "true"

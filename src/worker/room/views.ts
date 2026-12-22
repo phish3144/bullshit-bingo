@@ -1,4 +1,5 @@
-// Pure conversions from stored rows to the shared contract types (src/shared/model.ts).
+// Pure conversions from stored rows to the shared contract types (src/shared/model.ts, src/shared/api.ts).
+import type { RoomListing } from "../../shared/api";
 import { evaluate, freeMask, popcount } from "../../shared/bingo";
 import { termCellCount } from "../../shared/card";
 import type {
@@ -12,7 +13,28 @@ import type {
   TermView,
   Winner,
 } from "../../shared/model";
+import { ROOM_TTL_MS } from "./constants";
 import type { CardRow, PlayerRow, RoomRecord, RoundRow, TermRow } from "./store";
+
+/** Inactivity TTL of a room; rooms created before it was configurable use 24 h. */
+export function ttlOf(room: RoomRecord): number {
+  return room.ttlMs !== undefined && room.ttlMs > 0 ? room.ttlMs : ROOM_TTL_MS;
+}
+
+export function listingOf(room: RoomRecord, hostName: string, playerCount: number, updatedAt: number): RoomListing {
+  return {
+    code: room.code,
+    title: room.settings.title,
+    hostName,
+    phase: room.phase,
+    round: room.currentRound,
+    playerCount,
+    maxPlayers: room.settings.maxPlayers,
+    cardSize: room.settings.cardSize,
+    createdAt: room.createdAt,
+    updatedAt,
+  };
+}
 
 export function roomView(room: RoomRecord, termCount: number): RoomView {
   return {
