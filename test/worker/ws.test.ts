@@ -1,6 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { ACTIVE_DEFAULT_TERMS } from "../../src/shared/data/default-terms.de";
 import type { CardView, FeedEvent } from "../../src/shared/model";
 import { CLOSE_CODES, type ServerMessage } from "../../src/shared/protocol";
 import { cid, connect, createRoom, join, TestSocket } from "./helpers";
@@ -38,7 +39,7 @@ describe("hello / welcome", () => {
       title: "Retro",
       phase: "lobby",
       hostId: room.playerId,
-      termCount: 64,
+      termCount: ACTIVE_DEFAULT_TERMS.length,
       locked: false,
     });
     expect(welcome.round).toBeNull();
@@ -46,7 +47,7 @@ describe("hello / welcome", () => {
     expect(welcome.players).toEqual([
       { id: room.playerId, name: "Hanna Host", color: "c01", emoji: "🐧", isHost: true, online: true, progress: null },
     ]);
-    expect(welcome.terms).toHaveLength(64);
+    expect(welcome.terms).toHaveLength(ACTIVE_DEFAULT_TERMS.length);
     expect(welcome.terms?.[0]).toEqual({ id: "d001", text: "Synergie", source: "default", enabled: true });
     expect(welcome.terms?.find((t) => t.id === "d034")?.text).toBe("Kurz zum Kontext …"); // defaults verbatim, no NFKC
   });
@@ -267,7 +268,7 @@ describe("rounds and marking", () => {
     expect(rows.cards.map((c) => c.player_id).sort()).toEqual([offline.playerId, room.playerId].sort());
     const pool = JSON.parse(rows.pool) as string[];
     expect(pool).not.toContain("d001");
-    expect(pool).toHaveLength(62);
+    expect(pool).toHaveLength(ACTIVE_DEFAULT_TERMS.length - 2);
     for (const c of rows.cards) for (const id of JSON.parse(c.cells_json) as string[]) expect(pool).toContain(id);
   });
 });

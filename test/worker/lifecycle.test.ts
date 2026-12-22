@@ -1,6 +1,7 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { ACTIVE_DEFAULT_TERMS } from "../../src/shared/data/default-terms.de";
 import type { CardView } from "../../src/shared/model";
 import { CLOSE_CODES } from "../../src/shared/protocol";
 import type { SocketAttachment } from "../../src/worker/room/sockets";
@@ -131,7 +132,7 @@ describe("alarm", () => {
       toName: "Anna",
       reason: "auto",
     });
-    expect(r.terms).toHaveLength(64);
+    expect(r.terms).toHaveLength(ACTIVE_DEFAULT_TERMS.length);
     expect((await b.sock.next("room")).terms).toBeUndefined();
 
     // the old host comes back as a normal player

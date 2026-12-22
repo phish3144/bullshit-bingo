@@ -56,7 +56,7 @@ describe("validateTerm", () => {
 
 describe("default list", () => {
   it("has valid, unique terms and ids", () => {
-    expect(ACTIVE_DEFAULT_TERMS.length).toBe(64);
+    expect(ACTIVE_DEFAULT_TERMS.length).toBe(100);
     expect(new Set(DEFAULT_TERMS.map((t) => t.id)).size).toBe(DEFAULT_TERMS.length);
     const keys = new Set<string>();
     for (const t of DEFAULT_TERMS) {

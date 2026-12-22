@@ -35,6 +35,27 @@ const ONSETS = new Set([
 const MIN_WORD = 7;
 const MIN_EDGE = 2;
 
+// Words the heuristic splits wrongly, mostly English loanwords from the default list ("Ow-ners-hip").
+// Keys are lowercase; "-" marks a break.
+const EXCEPTIONS = new Map<string, string>([
+  ["ownership", "owner-ship"],
+  ["workshop", "work-shop"],
+  ["offline", "off-line"],
+  ["online", "on-line"],
+  ["stakeholder", "stake-hol-der"],
+  ["rückkopplung", "rück-kopp-lung"],
+  ["practice", "prac-tice"],
+  ["picture", "pic-ture"],
+  ["learnings", "learn-ings"],
+]);
+
+function applyPattern(word: string, pattern: string): string {
+  let out = "";
+  let j = 0;
+  for (const ch of pattern) out += ch === "-" ? SHY : word[j++];
+  return out;
+}
+
 function splitUnits(cons: string): string[] {
   const out: string[] = [];
   let i = 0;
@@ -54,6 +75,8 @@ function splitUnits(cons: string): string[] {
 function hyphenateWord(word: string): string {
   if (word.length < MIN_WORD) return word;
   const lower = word.toLocaleLowerCase("de");
+  const exception = EXCEPTIONS.get(lower);
+  if (exception && exception.replaceAll("-", "").length === word.length) return applyPattern(word, exception);
   const isV = (i: number) => VOWELS.has(lower[i]!);
   // positions (indices into word) where a soft hyphen goes before the char
   const breaks: number[] = [];

@@ -41,7 +41,7 @@ Kolleginnen und Kollegen öffnen während eines (Video-)Meetings die App. Jede P
 
 ### Entscheidung A: Begriffspool – ✅ **Standardliste + pro Raum**
 
-- Die App liefert eine feste deutsche Standardliste aus (Anhang A, ~64 Begriffe, im Code gebündelt).
+- Die App liefert eine feste deutsche Standardliste aus (Anhang A, 100 Begriffe, im Code gebündelt).
 - Beim Erstellen eines Raums kann der Host Standardbegriffe **abwählen** und **eigene Begriffe hinzufügen**. Auch später änderbar, wirksam ab der nächsten Runde.
 - Keine dauerhaften Team-Listen, kein Login. Die Begriffe eines Raums verschwinden mit dem Raum.
 
@@ -553,7 +553,7 @@ Der erste Alarm wird in `createRoom()` gesetzt. Geht der Host offline, wird der 
 
 ### 7.1 Standardliste
 
-- Ca. 64 deutsche Begriffe (Anhang A) in 5 Kategorien: Buzzwords, Video-Call-Pannen, Meeting-Floskeln, Agil & Corporate, Zeit & Orga. Kategorien dienen nur der Gruppierung im Editor.
+- 100 deutsche Begriffe (Anhang A) in 5 Kategorien: Buzzwords, Video-Call-Pannen, Meeting-Floskeln, Agil & Corporate, Zeit & Orga. Kategorien dienen nur der Gruppierung im Editor.
 - Die Liste ist versioniert im Code (`default-terms.de.ts`, IDs `d001…`). IDs werden nie wiederverwendet; entfernte Begriffe behalten ihre ID als „retired“.
 
 ### 7.2 Raumspezifische Ergänzungen (Entscheidung A)
@@ -1138,7 +1138,7 @@ Alle Cloudflare-Angaben wurden am 21.12.2026 über die Cloudflare-Doku-Suche bzw
 
 ---
 
-## Anhang A – Starter-Begriffsliste (Deutsch, 64 Begriffe)
+## Anhang A – Starter-Begriffsliste (Deutsch, 100 Begriffe)
 
 **Buzzwords (d001–d016)**
 1. Synergie
@@ -1213,6 +1213,19 @@ Alle Cloudflare-Angaben wurden am 21.12.2026 über die Cloudflare-Doku-Suche bzw
 62. „Dafür hab ich gerade keine Bandbreite“
 63. „Auf dem Schirm haben“
 64. „Kurz syncen“
+
+
+**Ergänzt am 22.12.2026 (d065–d100)**
+
+*Buzzwords:* Nachhaltig · Transformation · Ökosystem · Use Case · Leuchtturmprojekt · Customer Journey · Silo-Denken · Das ist kein Sprint, das ist ein Marathon
+
+*Video-Call-Pannen:* Ich teile mal kurz meinen Screen · Falscher Bildschirm geteilt · Jemand isst vor der Kamera · Benachrichtigungston im Call · Ist das hier aufgenommen? · Kann jemand den Link in den Chat schreiben? · Virtueller Hintergrund verschluckt jemanden · Alle Kameras aus
+
+*Meeting-Floskeln:* Eine kurze Frage noch … · Um das nochmal zusammenzufassen … · Ich spiele mal Advocatus Diaboli · Lass uns das nicht zerreden · Agenda? Welche Agenda? · Ich glaube, wir meinen dasselbe · Wer hat da den Hut auf? · Ich bin da leidenschaftslos
+
+*Agil & Corporate:* Story Points · Das ist nicht in Scope · Ownership · Flaschenhals · Das Budget ist eingefroren · Lass uns einen Workshop dazu machen
+
+*Zeit & Orga:* Das Meeting hätte eine Mail sein können · Ich hab um halb einen Hard Stop · Lass uns einen Folgetermin machen · Ich schicke nachher eine Zusammenfassung · Wir haben noch fünf Minuten · Kurzer Reminder
 
 ## Anhang B – Wortlisten für den Namensgenerator
 

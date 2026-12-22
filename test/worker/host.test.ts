@@ -1,6 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { ACTIVE_DEFAULT_TERMS } from "../../src/shared/data/default-terms.de";
 import { CLOSE_CODES } from "../../src/shared/protocol";
 import { api, connect, createRoom, join, TestSocket } from "./helpers";
 
@@ -57,7 +58,7 @@ describe("host rights", () => {
     const onAnna = await a.next("room");
     expect(onAnna.room.hostId).toBe(anna.playerId);
     expect(onAnna.ev).toMatchObject({ type: "hostChanged", to: anna.playerId, toName: "Anna", reason: "transfer" });
-    expect(onAnna.terms).toHaveLength(64);
+    expect(onAnna.terms).toHaveLength(ACTIVE_DEFAULT_TERMS.length);
     expect(onHost.terms).toBeUndefined();
     host.send({ t: "host:start", cid: "s" });
     expect((await host.next("error", (m) => m.cid === "s")).code).toBe("forbidden");
@@ -79,7 +80,7 @@ describe("host rights", () => {
     await host.next("ack", (m) => m.cid === "ok");
     const r = await host.next("room");
     expect(r.ev).toMatchObject({ type: "termsChanged", added: 1, disabled: 2, enabled: 0 });
-    expect(r.room.termCount).toBe(63);
+    expect(r.room.termCount).toBe(ACTIVE_DEFAULT_TERMS.length - 2 + 1);
     expect(r.terms?.find((t) => t.text === "Das ist ein Prio-1-Thema")).toMatchObject({
       source: "custom",
       enabled: true,
@@ -87,10 +88,11 @@ describe("host rights", () => {
     expect(r.terms?.find((t) => t.id === "d001")?.enabled).toBe(false);
     const forAnna = await a.next("room");
     expect(forAnna.terms).toBeUndefined();
-    expect(forAnna.room.termCount).toBe(63);
+    expect(forAnna.room.termCount).toBe(ACTIVE_DEFAULT_TERMS.length - 2 + 1);
 
     await new Promise((r2) => setTimeout(r2, 600));
-    const many = Array.from({ length: 50 }, (_, i) => `d${String(i + 3).padStart(3, "0")}`);
+    // disable every remaining default → only the one custom term is left
+    const many = ACTIVE_DEFAULT_TERMS.slice(2).map((t) => t.id);
     host.send({ t: "host:terms", cid: "small", add: [], disable: many, enable: [] });
     const small = await host.next("error", (m) => m.cid === "small");
     expect(small.code).toBe("pool_too_small");
