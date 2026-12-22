@@ -6,11 +6,13 @@
 //   ?mock=still    bots join but only act when told to (screenshots): window.__bsbMock.tick(n)
 //   ?mock=fast     bots play quickly
 //
-// window.__bsbMock: { tick(n), bingo(), drop(ms), bots(n), state() }
+//   ?mock&demo     also seeds demo rooms and a demo leaderboard (once)
+//
+// window.__bsbMock: { tick(n), bingo(), drop(ms), bots(n), state(), demo(), adminDisabled(on), resetHall() }
+// Hall endpoints (room list, leaderboard, config, admin) live in mock-hall.ts; admin password "dev-admin".
 
-import type { CreateRoomRequest, JoinRequest } from "../../shared/api";
+import type { AdminRoomResponse, CreateRoomRequest, JoinRequest, RoomListing } from "../../shared/api";
 import { AVATAR_COLOR_IDS } from "../../shared/data/avatars";
-import { ACTIVE_DEFAULT_TERMS } from "../../shared/data/default-terms.de";
 import type {
   CardCell,
   CardSize,
@@ -29,6 +31,7 @@ import type { ClientMessage, ServerMessage } from "../../shared/protocol";
 import { generateRoomCode, parseRoomCode } from "../../shared/roomcode";
 import { evaluate, freeIndex, hasBit, lineCells, popcount, setBit } from "../lib/lines";
 import { termKey } from "../lib/terms";
+import { enabledTerms, hall, hallFetch, type RoomsBridge, recordBingo, saveHall, seedBoard } from "./mock-hall";
 import { transport } from "./transport";
 
 interface MPlayer {
@@ -68,6 +71,8 @@ interface MRoom {
   cards: Record<string, MCard>;
   events: FeedEvent[];
   botsWanted: number;
+  createdAt?: number;
+  updatedAt?: number;
 }
 
 const LS_KEY = "bsb:mock:v1";
@@ -172,6 +177,7 @@ function active(r: MRoom): MPlayer[] {
 
 function addEvent<T extends FeedEvent>(r: MRoom, ev: Omit<T, "seq" | "ts" | "round">): T {
   r.seq++;
+  r.updatedAt = Date.now();
   const full = { ...ev, seq: r.seq, ts: Date.now(), round: r.round?.no ?? null } as T;
   r.events.push(full);
   if (r.events.length > 200) r.events.shift();
@@ -356,6 +362,7 @@ function doMark(r: MRoom, p: MPlayer, cell: number, on: boolean): string | null 
         line: card.line,
       };
       round.winners.push(winner);
+      recordBingo(r.code, round.no, p.id, p.name, winner.place, Object.keys(r.cards).length);
       const bev = addEvent<Extract<FeedEvent, { type: "bingo" }>>(r, {
         type: "bingo",
         playerId: p.id,
@@ -590,6 +597,137 @@ function ensureBots(r: MRoom): void {
   botTimers.set(r.code, t);
 }
 
+// ---------- hall bridge (room list, admin moderation) ----------
+
+function listing(r: MRoom): RoomListing {
+  const now = Date.now();
+  return {
+    code: r.code,
+    title: r.settings.title,
+    hostName: r.players.find((p) => p.id === r.hostId)?.name ?? "?",
+    phase: r.phase,
+    round: r.round?.no ?? 0,
+    playerCount: active(r).length,
+    maxPlayers: r.settings.maxPlayers,
+    cardSize: r.settings.cardSize,
+    createdAt: r.createdAt ?? now,
+    updatedAt: r.updatedAt ?? r.createdAt ?? now,
+  };
+}
+
+function closeRoom(r: MRoom): void {
+  for (const x of [...sockets]) if (x.code === r.code) x.serverClose(4004);
+  delete rooms[r.code];
+  persist();
+}
+
+function kickPlayer(r: MRoom, p: MPlayer): void {
+  p.status = "kicked";
+  for (const x of [...sockets]) if (x.code === r.code && x.playerId === p.id) x.serverClose(4003);
+  const ev = addEvent<Extract<FeedEvent, { type: "left" }>>(r, {
+    type: "left",
+    playerId: p.id,
+    name: p.name,
+    reason: "kicked",
+  });
+  broadcast(r, { t: "playerLeft", seq: r.seq, playerId: p.id, ev });
+  const next = active(r)[0];
+  if (r.hostId === p.id && next) {
+    r.hostId = next.id;
+    const hev = addEvent<Extract<FeedEvent, { type: "hostChanged" }>>(r, {
+      type: "hostChanged",
+      from: p.id,
+      to: next.id,
+      toName: next.name,
+      reason: "auto",
+    });
+    broadcast(r, { t: "room", seq: r.seq, room: roomView(r), ev: hev });
+  }
+}
+
+const bridge: RoomsBridge = {
+  list: () =>
+    Object.values(rooms)
+      .map(listing)
+      .sort((a, b) => b.updatedAt - a.updatedAt),
+  detail(code): AdminRoomResponse | null {
+    const r = rooms[code];
+    if (!r) return null;
+    return {
+      room: listing(r),
+      players: active(r).map((p) => ({
+        id: p.id,
+        name: p.name,
+        isHost: p.id === r.hostId,
+        online: p.bot || [...sockets].some((s) => s.playerId === p.id && s.code === r.code),
+      })),
+    };
+  },
+  close(code) {
+    const r = rooms[code];
+    if (!r) return false;
+    closeRoom(r);
+    return true;
+  },
+  kick(code, id) {
+    const r = rooms[code];
+    const p = r ? active(r).find((x) => x.id === id) : undefined;
+    if (!r || !p) return false;
+    kickPlayer(r, p);
+    return true;
+  },
+};
+
+/** Demo rooms (bots only, they idle until someone opens the room) and a demo leaderboard. */
+function seedDemo(): void {
+  seedBoard();
+  const now = Date.now();
+  const specs: [string | null, number, number, number, CardSize, number][] = [
+    ["Jour fixe Vertrieb", 3, 7, 50, 5, 2],
+    ["Sprint-Review Team Rakete", 0, 4, 50, 4, 6],
+    [null, 1, 3, 20, 5, 14],
+    ["All-Hands Q4 – mit extra langem Titel, weil es eben ein All-Hands ist", 2, 6, 6, 3, 31],
+  ];
+  for (const [title, round, count, max, size, minsAgo] of specs) {
+    const code = generateRoomCode();
+    const r: MRoom = {
+      code,
+      phase: round > 0 ? "playing" : "lobby",
+      hostId: "",
+      settings: { title, cardSize: size, freeCenter: size !== 4, maxPlayers: max },
+      terms: enabledTerms().map((t) => ({ id: t.id, text: t.text, source: "default", enabled: true })),
+      seq: 0,
+      round: null,
+      players: [],
+      cards: {},
+      events: [],
+      botsWanted: 0,
+      createdAt: now - (minsAgo + 40) * 60_000,
+    };
+    for (let i = 0; i < count; i++) {
+      const g = generateName();
+      const { name } = uniqueName(r, g.name);
+      r.players.push({
+        id: randId("p_"),
+        name,
+        color: leastUsedColor(r),
+        emoji: g.emoji,
+        token: randId("t"),
+        bot: true,
+        status: "active",
+      });
+    }
+    r.hostId = r.players[0]!.id;
+    if (round > 0) {
+      r.round = { no: round, startedAt: now - minsAgo * 60_000, cardSize: size, freeCenter: size !== 4, winners: [] };
+      for (const p of r.players) r.cards[p.id] = makeCard(r);
+    }
+    r.updatedAt = now - minsAgo * 60_000;
+    rooms[code] = r;
+  }
+  persist();
+}
+
 // ---------- HTTP ----------
 
 async function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
@@ -602,11 +740,13 @@ async function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
   const body = init?.body ? (JSON.parse(String(init.body)) as unknown) : null;
   const path = url.pathname;
   if (path === "/api/health") return json(200, { ok: true });
+  const hallRes = hallFetch(path, method, body, new Headers(init?.headers), bridge);
+  if (hallRes) return hallRes;
   if (path === "/api/rooms" && method === "POST") {
     const req = body as CreateRoomRequest;
     const code = generateRoomCode();
     const disabled = new Set(req.terms.disabledDefaults);
-    const terms: TermView[] = ACTIVE_DEFAULT_TERMS.map((t) => ({
+    const terms: TermView[] = enabledTerms().map((t) => ({
       id: t.id,
       text: t.text,
       source: "default",
@@ -631,7 +771,7 @@ async function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
         title: req.settings.title ?? null,
         cardSize: req.settings.cardSize,
         freeCenter: req.settings.freeCenter,
-        maxPlayers: req.settings.maxPlayers ?? 50,
+        maxPlayers: req.settings.maxPlayers ?? hall.defaults.maxPlayers,
       },
       terms,
       seq: 0,
@@ -640,6 +780,8 @@ async function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
       cards: {},
       events: [],
       botsWanted: Number(new URLSearchParams(location.search).get("bots") ?? 5),
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
     };
     addEvent<Extract<FeedEvent, { type: "joined" }>>(r, { type: "joined", playerId: host.id, name: host.name });
     rooms[code] = r;
@@ -662,6 +804,8 @@ async function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
       });
     }
     if (m[2] && method === "POST") {
+      if (active(r).length >= r.settings.maxPlayers)
+        return json(409, { error: "room_full", message: "Der Raum ist voll." });
       const req = body as JoinRequest;
       const { name, adjusted } = uniqueName(r, req.name.trim());
       const p: MPlayer = {
@@ -711,6 +855,16 @@ export function installMock(): void {
       if (r) r.botsWanted = n;
     },
     state: () => anyRoom(),
+    demo: seedDemo,
+    adminDisabled(on = true) {
+      hall.adminDisabled = on;
+      saveHall();
+    },
+    resetHall() {
+      localStorage.removeItem("bsb:mock:hall:v1");
+      location.reload();
+    },
   };
+  if (new URLSearchParams(location.search).has("demo") && Object.keys(rooms).length === 0) seedDemo();
   console.info("[mock] Bullshit-Bingo läuft gegen das Mock-Backend (nur Dev).");
 }

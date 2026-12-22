@@ -1,0 +1,423 @@
+/* Start page: open rooms, one-click join, top 5. Leaderboard page (LED scoreboard). */
+
+.grid2.hall {
+  align-items: start;
+}
+.col {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-width: 0;
+}
+.hall .box h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hall .box h2 .n {
+  margin-right: 4px;
+}
+.led-count {
+  margin-left: auto;
+  font-family: var(--led);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--yellow);
+  text-shadow: var(--glow-soft-yellow);
+  background: #0d0419;
+  border: 2px solid #3a2166;
+  border-radius: 8px;
+  padding: 3px 8px;
+}
+html.quiet .led-count {
+  background: var(--well);
+  border-color: var(--line);
+}
+
+/* "Ein Klick, und du bist drin als …" */
+.join-as {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.join-as b {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.join-as > span:not(.ball) {
+  min-width: 0;
+}
+.join-as .btn {
+  margin-left: auto;
+  flex: none;
+}
+
+/* ---------- Room list ---------- */
+.rooms {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.room-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 10px 10px 14px;
+  background: var(--well);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+}
+.room-row.mine {
+  border-color: rgba(46, 230, 255, 0.55);
+}
+.rr-main {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.rr-title {
+  font-weight: 800;
+  font-size: 15.5px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.rr-title.mono {
+  font-family: var(--led);
+  color: var(--yellow);
+  letter-spacing: 0.04em;
+}
+.rr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.rr-host {
+  overflow-wrap: anywhere;
+}
+.rr-full {
+  color: var(--err);
+}
+.rr-mine {
+  color: var(--cyan);
+}
+.room-row .err {
+  margin: 0;
+  font-size: 13px;
+}
+.room-row > .btn {
+  min-width: 118px;
+}
+.ph {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+.lobby-ph {
+  color: var(--cyan);
+  box-shadow: inset 0 0 0 2px rgba(46, 230, 255, 0.5);
+}
+.live-ph {
+  background: #c8102e;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.live-ph::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  animation: blink 1s steps(1) infinite;
+}
+html.quiet .live-ph {
+  background: var(--panel2);
+  color: var(--ink);
+}
+.rooms-state {
+  margin: 0;
+  padding: 16px 14px;
+  text-align: center;
+  background: var(--well);
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+}
+.rooms-state p {
+  margin: 0;
+}
+.rooms-state .btn {
+  margin-top: 10px;
+}
+.rooms-empty {
+  font-weight: 700;
+}
+.rooms-empty-ball {
+  display: block;
+  font-size: 34px;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.more-rooms {
+  margin-top: 8px;
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 18px 0 8px;
+}
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  border-top: 2px dashed var(--line);
+}
+
+/* ---------- Top 5 + leaderboard (LED scoreboard) ---------- */
+.lb-top {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+}
+.lb-top li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 12px;
+}
+.lb-top li.me {
+  background: rgba(46, 230, 255, 0.1);
+}
+.lb-top li.me {
+  box-shadow: inset 0 0 0 2px rgba(46, 230, 255, 0.35);
+}
+.lb-top .nm {
+  font-weight: 800;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.you {
+  color: var(--cyan);
+  font-weight: 700;
+}
+.rk {
+  font-family: var(--led);
+  font-weight: 800;
+  font-size: 17px;
+  text-align: center;
+  color: var(--muted);
+}
+.rk1,
+.pod1 .rk {
+  color: var(--yellow);
+  text-shadow: var(--glow-soft-yellow);
+}
+.rk2,
+.pod2 .rk {
+  color: #e3e8f0;
+  text-shadow: 0 0 8px rgba(227, 232, 240, 0.5);
+}
+.rk3,
+.pod3 .rk {
+  color: #ffa86b;
+  text-shadow: 0 0 8px rgba(255, 138, 61, 0.55);
+}
+.pts {
+  font-family: var(--led);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--yellow);
+  text-shadow: var(--glow-soft-yellow);
+  white-space: nowrap;
+}
+.pts small {
+  font-size: 11px;
+  color: var(--muted);
+  text-shadow: none;
+  letter-spacing: 0.04em;
+}
+.lb-mini-foot {
+  padding: 4px 10px 10px;
+}
+.foot-admin {
+  color: var(--muted);
+  font-weight: 700;
+  display: inline-block;
+  padding: 10px 6px;
+  margin: -10px 0;
+}
+
+.lb-page .board.lb,
+.lb-page .lb-hint,
+.lb-page .create-actions {
+  max-width: 820px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.lb-page .lb-hint {
+  margin-top: 14px;
+  font-weight: 600;
+}
+.lb .empty .btn {
+  margin-top: 8px;
+}
+.lb-empty {
+  text-align: center;
+  font-weight: 700;
+  padding: 26px 16px !important;
+}
+.lb-scroll {
+  overflow-x: auto;
+  padding: 4px 6px 8px;
+}
+.lb-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.lb-table th,
+.lb-table td {
+  padding: 9px 8px;
+  text-align: right;
+  vertical-align: middle;
+}
+.lb-table thead th {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 2px solid var(--line);
+  white-space: nowrap;
+}
+.lb-table thead th.md {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.lb-table .nm {
+  text-align: left;
+  width: 100%;
+}
+.lb-table tbody th.nm {
+  font-weight: 800;
+  font-size: 15.5px;
+}
+.lb-name {
+  overflow-wrap: anywhere;
+}
+.lb-sub {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.lb-table .rk {
+  width: 44px;
+  text-align: center;
+}
+.lb-table td.rk {
+  font-size: 19px;
+}
+.lb-table td.pts {
+  font-size: 21px;
+}
+.lb-table td.md,
+.lb-table td.bg {
+  font-family: var(--led);
+  font-weight: 700;
+  font-size: 15px;
+  min-width: 34px;
+}
+.lb-table td.bg {
+  color: var(--cyan);
+}
+.lb-table tbody tr + tr > * {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.lb-table tr.pod > * {
+  background: rgba(255, 210, 63, 0.04);
+}
+.lb-table tr.me > * {
+  background: rgba(46, 230, 255, 0.12);
+}
+.lb-table tr.me > :first-child {
+  box-shadow: inset 3px 0 0 var(--cyan);
+}
+
+@media (max-width: 640px) {
+  .col {
+    gap: 14px;
+  }
+  .room-row {
+    padding: 10px 8px 10px 12px;
+    gap: 8px;
+  }
+  .room-row > .btn {
+    min-width: 0;
+    padding: 0 10px;
+  }
+  .lb-scroll {
+    padding: 2px 2px 6px;
+  }
+  .lb-table th,
+  .lb-table td {
+    padding: 8px 4px;
+  }
+  .lb-table .rk {
+    width: 30px;
+  }
+  .lb-table td.rk {
+    font-size: 16px;
+  }
+  .lb-table td.pts {
+    font-size: 17px;
+  }
+  .lb-table td.md,
+  .lb-table td.bg {
+    font-size: 13px;
+    min-width: 24px;
+  }
+  .lb-table thead th.md {
+    font-size: 14px;
+  }
+  .lb-table tbody th.nm {
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .join-as .ball {
+    display: none;
+  }
+}

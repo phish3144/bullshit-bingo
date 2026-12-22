@@ -3,9 +3,11 @@ import { useEffect } from "preact/hooks";
 import { LiveRegions, Toasts } from "./components/Toasts";
 import { toggleQuiet } from "./prefs";
 import { navCount, route } from "./router";
+import { Admin } from "./screens/Admin";
 import { Create } from "./screens/Create";
 import { EndScreen } from "./screens/End";
 import { Home } from "./screens/Home";
+import { LeaderboardScreen } from "./screens/Leaderboard";
 import { RoomRoute } from "./screens/Room";
 import { toast } from "./state/ui";
 
@@ -34,7 +36,9 @@ export function App() {
 
   const r = route.value;
   useEffect(() => {
-    if (r.name !== "room") document.title = "Bullshit-Bingo";
+    if (r.name === "leaderboard") document.title = "Rangliste · Bullshit-Bingo";
+    else if (r.name === "admin") document.title = "Admin · Bullshit-Bingo";
+    else if (r.name !== "room") document.title = "Bullshit-Bingo";
   }, [r]);
   let screen: ComponentChildren;
   switch (r.name) {
@@ -43,6 +47,12 @@ export function App() {
       break;
     case "create":
       screen = <Create />;
+      break;
+    case "leaderboard":
+      screen = <LeaderboardScreen />;
+      break;
+    case "admin":
+      screen = <Admin />;
       break;
     case "room":
       screen = <RoomRoute key={`${r.code}:${navCount.value}`} code={r.code} />;

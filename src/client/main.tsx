@@ -5,6 +5,8 @@ import "./styles/base.css";
 import "./styles/start.css";
 import "./styles/room.css";
 import "./styles/overlay.css";
+import "./styles/hall.css";
+import "./styles/admin.css";
 import { App } from "./app";
 import { pruneIdentities } from "./storage";
 

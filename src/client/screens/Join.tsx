@@ -9,6 +9,7 @@ import { Hero } from "../components/Sign";
 import { plural } from "../lib/format";
 import { ApiFailure, api } from "../net/http";
 import { linkHandler } from "../router";
+import { roomTtlHours } from "../state/hall";
 import { loadProfile, saveIdentity, saveProfile } from "../storage";
 import { CodeForm, Footer } from "./Home";
 import { roomNotice } from "./notices";
@@ -37,8 +38,8 @@ export function RoomMissing({ code }: { code: string }) {
       <section class="box center" data-testid="room-not-found">
         <h2>Raum nicht gefunden 🤷</h2>
         <p>
-          Den Raum <b class="mono">{formatRoomCode(code)}</b> gibt es nicht (mehr). Räume verschwinden 24 Stunden nach
-          der letzten Aktivität oder wenn der Host sie schließt.
+          Den Raum <b class="mono">{formatRoomCode(code)}</b> gibt es nicht (mehr). Räume verschwinden {roomTtlHours()}{" "}
+          Stunden nach der letzten Aktivität oder wenn der Host sie schließt.
         </p>
         <div class="narrow">
           <CodeForm />

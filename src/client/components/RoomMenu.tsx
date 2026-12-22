@@ -100,6 +100,14 @@ export function RoomMenu({ store }: { store: RoomStore }) {
           <button type="button" role="menuitem" onClick={act(() => toggleQuiet())}>
             🤫 Pssst-Modus {quiet.value ? "aus" : "an"} <kbd>T</kbd>
           </button>
+          <button
+            type="button"
+            role="menuitem"
+            data-testid="menu-leaderboard"
+            onClick={act(() => navigate("/rangliste"))}
+          >
+            🏆 Rangliste
+          </button>
           {isHost && (
             <>
               <div class="menu-sep" role="presentation">

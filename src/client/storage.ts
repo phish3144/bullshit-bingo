@@ -1,6 +1,6 @@
 // Per-room identity (token) and small device preferences. See docs/PLAN.md §3.3.
 // Falls back to sessionStorage if localStorage is blocked (reload works, new tab does not).
-import { type StoredIdentity, storageKey } from "../shared/api";
+import { ADMIN_TOKEN_KEY, LAST_IDENTITY_KEY, type LastIdentity, type StoredIdentity, storageKey } from "../shared/api";
 
 const IDENTITY_PREFIX = "bsb:v1:room:";
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -120,8 +120,28 @@ export function loadProfile(): Profile | null {
   return null;
 }
 
+/** Also remembers the identity for one-click joins from the room list (LastIdentity). */
 export function saveProfile(p: Profile): void {
   set(PROFILE_KEY, JSON.stringify(p));
+  const last: LastIdentity = { name: p.name, color: p.color, emoji: p.emoji };
+  set(LAST_IDENTITY_KEY, JSON.stringify(last));
+}
+
+/** Name/avatar used last (create, join or rename). Falls back to the older profile entry. */
+export function loadLastIdentity(): LastIdentity | null {
+  try {
+    const v = JSON.parse(get(LAST_IDENTITY_KEY) ?? "null") as Partial<LastIdentity> | null;
+    if (v && typeof v.name === "string" && v.name.trim()) {
+      return {
+        name: v.name,
+        color: typeof v.color === "string" ? v.color : undefined,
+        emoji: typeof v.emoji === "string" ? v.emoji : null,
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return loadProfile();
 }
 
 export function loadQuiet(): boolean {
@@ -130,4 +150,57 @@ export function loadQuiet(): boolean {
 
 export function saveQuiet(on: boolean): void {
   set(QUIET_KEY, on ? "1" : "0");
+}
+
+// ---------- Admin token (sessionStorage only: gone when the tab closes) ----------
+
+export interface AdminSession {
+  token: string;
+  expiresAt: number;
+}
+
+let adminMemory: string | null = null;
+
+function session(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function loadAdminSession(now = Date.now()): AdminSession | null {
+  let raw: string | null = adminMemory;
+  try {
+    raw = session()?.getItem(ADMIN_TOKEN_KEY) ?? adminMemory;
+  } catch {
+    // blocked → memory only
+  }
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as Partial<AdminSession>;
+    if (typeof v.token !== "string" || !v.token) return null;
+    if (typeof v.expiresAt === "number" && v.expiresAt <= now) return null;
+    return { token: v.token, expiresAt: typeof v.expiresAt === "number" ? v.expiresAt : now + 3600_000 };
+  } catch {
+    return null;
+  }
+}
+
+export function saveAdminSession(s: AdminSession): void {
+  adminMemory = JSON.stringify(s);
+  try {
+    session()?.setItem(ADMIN_TOKEN_KEY, adminMemory);
+  } catch {
+    // memory only
+  }
+}
+
+export function clearAdminSession(): void {
+  adminMemory = null;
+  try {
+    session()?.removeItem(ADMIN_TOKEN_KEY);
+  } catch {
+    // ignore
+  }
 }

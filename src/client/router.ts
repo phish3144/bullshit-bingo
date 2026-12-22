@@ -1,10 +1,12 @@
-// Tiny history-API router: "/", "/neu", "/r/:code". The worker serves index.html for unknown paths (SPA mode).
+// Tiny history-API router: "/", "/neu", "/rangliste", "/admin", "/r/:code". The worker serves index.html for unknown paths (SPA mode).
 import { signal } from "@preact/signals";
 import { parseRoomCode } from "../shared/roomcode";
 
 export type Route =
   | { name: "home" }
   | { name: "create" }
+  | { name: "leaderboard" }
+  | { name: "admin" }
   | { name: "room"; code: string }
   | { name: "badCode"; raw: string }
   | { name: "notFound" };
@@ -13,6 +15,8 @@ export function parseRoute(pathname: string): Route {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return { name: "home" };
   if (path === "/neu") return { name: "create" };
+  if (path === "/rangliste") return { name: "leaderboard" };
+  if (path === "/admin") return { name: "admin" };
   const m = /^\/r\/([^/]+)$/.exec(path);
   if (m) {
     const raw = decodeURIComponent(m[1]!);

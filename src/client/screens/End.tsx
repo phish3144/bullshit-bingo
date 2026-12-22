@@ -1,6 +1,7 @@
 import { formatRoomCode } from "../../shared/roomcode";
 import { Hero } from "../components/Sign";
 import { linkHandler } from "../router";
+import { roomTtlHours } from "../state/hall";
 import { CodeForm, Footer } from "./Home";
 
 type Reason = "kicked" | "gone" | "version" | "badCode" | "notFound";
@@ -8,11 +9,11 @@ type Reason = "kicked" | "gone" | "version" | "badCode" | "notFound";
 const TEXT: Record<Reason, { title: string; body: string }> = {
   kicked: {
     title: "Du wurdest entfernt 🚪",
-    body: "Der Host hat dich aus dem Raum genommen. Kann passieren – Meetings sind hart.",
+    body: "Der Host oder die Hallenaufsicht hat dich aus dem Raum genommen. Kann passieren – Meetings sind hart.",
   },
   gone: {
     title: "Raum geschlossen 🔒",
-    body: "Der Host hat den Raum geschlossen oder er ist abgelaufen (24 Stunden ohne Aktivität).",
+    body: "Der Raum wurde geschlossen (vom Host oder der Hallenaufsicht) oder er ist nach {ttl} Stunden ohne Aktivität abgelaufen.",
   },
   version: {
     title: "Neue Version – bitte neu laden",
@@ -32,7 +33,7 @@ export function EndScreen({ reason, code }: { reason: Reason; code?: string }) {
       <Hero compact />
       <section class="box center" data-testid={`end-${reason}`}>
         <h2>{t.title}</h2>
-        <p>{t.body}</p>
+        <p>{t.body.replace("{ttl}", String(roomTtlHours()))}</p>
         {code && reason !== "version" && <p class="muted mono">{formatRoomCode(code)}</p>}
         {reason === "version" ? (
           <button type="button" class="btn pink" onClick={() => location.reload()}>

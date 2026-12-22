@@ -1,7 +1,6 @@
-import { useMemo, useState } from "preact/hooks";
-import type { CreateRoomRequest } from "../../shared/api";
+import { useEffect, useMemo, useState } from "preact/hooks";
+import type { ConfigResponse, CreateRoomRequest } from "../../shared/api";
 import { AVATAR_COLOR_IDS } from "../../shared/data/avatars";
-import { ACTIVE_DEFAULT_TERMS, TERM_CATEGORIES } from "../../shared/data/default-terms.de";
 import type { CardSize } from "../../shared/model";
 import { generateName } from "../../shared/namegen";
 import { AvatarPicker } from "../components/AvatarPicker";
@@ -18,6 +17,7 @@ import {
 } from "../lib/terms";
 import { ApiFailure, api } from "../net/http";
 import { linkHandler, navigate, roomPath } from "../router";
+import { config, loadConfig } from "../state/hall";
 import { loadProfile, saveIdentity, saveProfile } from "../storage";
 
 const TITLE_MAX = 60;
@@ -28,10 +28,14 @@ interface CustomIssue {
   enableId?: string;
 }
 
-const DEFAULT_BY_KEY = new Map(ACTIVE_DEFAULT_TERMS.map((t) => [termKey(t.text), t]));
+type ConfigTerm = ConfigResponse["terms"][number];
 
 /** Parses the textarea (one term per line) into valid terms and human-readable issues. */
-export function parseCustomTerms(text: string, disabled: Set<string>): { valid: string[]; issues: CustomIssue[] } {
+export function parseCustomTerms(
+  text: string,
+  disabled: Set<string>,
+  defaultsByKey: Map<string, ConfigTerm>,
+): { valid: string[]; issues: CustomIssue[] } {
   const valid: string[] = [];
   const issues: CustomIssue[] = [];
   const seen = new Set<string>();
@@ -52,7 +56,7 @@ export function parseCustomTerms(text: string, disabled: Set<string>): { valid: 
     }
     const t = check.text;
     const key = check.key;
-    const def = DEFAULT_BY_KEY.get(key);
+    const def = defaultsByKey.get(key);
     if (def) {
       issues.push(
         disabled.has(def.id)
@@ -88,22 +92,42 @@ function initialIdentity() {
 
 export function Create() {
   const init = useMemo(initialIdentity, []);
+  const cfgState = config.value;
+  const cfg = cfgState.data;
   const [name, setName] = useState(init.name);
   const [color, setColor] = useState(init.color);
   const [emoji, setEmoji] = useState<string | null>(init.emoji);
   const [title, setTitle] = useState("");
-  const [size, setSize] = useState<CardSize>(5);
-  const [free, setFree] = useState(true);
+  const [size, setSize] = useState<CardSize>(cfg?.defaults.cardSize ?? 5);
+  const [free, setFree] = useState(cfg?.defaults.freeCenter ?? true);
+  // Defaults from the admin settings preselect size/free centre until the host touches them.
+  const [touched, setTouched] = useState(false);
   const [disabled, setDisabled] = useState<Set<string>>(new Set());
   const [customText, setCustomText] = useState("");
   // Categories start open on wide screens; on phones they are collapsed to keep the page short.
   const [openCats, setOpenCats] = useState<Set<string>>(() =>
-    typeof matchMedia === "function" && matchMedia("(min-width: 641px)").matches
-      ? new Set(TERM_CATEGORIES.map((c) => c.id))
-      : new Set(),
+    typeof matchMedia === "function" && matchMedia("(min-width: 641px)").matches ? new Set(["*"]) : new Set(),
   );
+
+  // Always fetch a fresh config (admin changes apply to new rooms); a cached one shows meanwhile.
+  useEffect(() => {
+    void loadConfig();
+  }, []);
+  useEffect(() => {
+    if (!cfg || touched) return;
+    setSize(cfg.defaults.cardSize);
+    setFree(cfg.defaults.freeCenter);
+  }, [cfg]);
+
+  const terms = cfg?.terms ?? [];
+  const categories = useMemo(
+    () => (cfg ? cfg.categories.filter((c) => cfg.terms.some((t) => t.category === c.id)) : []),
+    [cfg],
+  );
+  const defaultsByKey = useMemo(() => new Map(terms.map((t) => [termKey(t.text), t])), [cfg]);
+  const isOpen = (id: string) => openCats.has(id) || openCats.has("*");
   const toggleCat = (id: string) => {
-    const next = new Set(openCats);
+    const next = new Set(openCats.has("*") ? categories.map((c) => c.id) : openCats);
     if (next.has(id)) next.delete(id);
     else next.add(id);
     setOpenCats(next);
@@ -112,13 +136,16 @@ export function Create() {
   const [nameErr, setNameErr] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const custom = useMemo(() => parseCustomTerms(customText, disabled), [customText, disabled]);
-  const enabledDefaults = ACTIVE_DEFAULT_TERMS.length - disabled.size;
+  const custom = useMemo(
+    () => parseCustomTerms(customText, disabled, defaultsByKey),
+    [customText, disabled, defaultsByKey],
+  );
+  const enabledDefaults = terms.filter((t) => !disabled.has(t.id)).length;
   const active = enabledDefaults + custom.valid.length;
   const effectiveFree = size % 2 === 1 && free;
   const need = cellsNeeded(size, effectiveFree);
   const recommended = RECOMMENDED_POOL[size];
-  const tooFew = active < need;
+  const tooFew = cfg !== null && active < need;
 
   const toggle = (id: string) => {
     const next = new Set(disabled);
@@ -128,25 +155,28 @@ export function Create() {
   };
   const setCategory = (cat: string, on: boolean) => {
     const next = new Set(disabled);
-    for (const t of ACTIVE_DEFAULT_TERMS) if (t.category === cat) on ? next.delete(t.id) : next.add(t.id);
+    for (const t of terms) if (t.category === cat) on ? next.delete(t.id) : next.add(t.id);
     setDisabled(next);
   };
   const chooseSize = (s: CardSize) => {
+    setTouched(true);
     setSize(s);
-    setFree(s === 5); // 5×5: free centre by default, 3×3 ("Schnell-Bingo"): off by default
+    // the admin default for its own size, otherwise 5×5 with and 3×3 ("Schnell-Bingo") without free centre
+    setFree(cfg && s === cfg.defaults.cardSize ? cfg.defaults.freeCenter : s === 5);
   };
 
   const submit = async (e: Event) => {
     e.preventDefault();
     const nErr = nameError(name);
     setNameErr(nErr);
-    if (nErr || tooFew) return;
+    if (nErr || tooFew || !cfg) return;
     setBusy(true);
     setError(null);
     const req: CreateRoomRequest = {
       host: { name: cleanName(name), color, emoji },
       settings: { title: title.trim() || null, cardSize: size, freeCenter: effectiveFree },
-      terms: { disabledDefaults: [...disabled], custom: custom.valid },
+      // only ids that are still in the current list (the admin may have changed it meanwhile)
+      terms: { disabledDefaults: terms.filter((t) => disabled.has(t.id)).map((t) => t.id), custom: custom.valid },
     };
     try {
       const res = await api.createRoom(req);
@@ -217,7 +247,10 @@ export function Create() {
                   type="checkbox"
                   checked={free}
                   data-testid="free-center"
-                  onChange={(e) => setFree(e.currentTarget.checked)}
+                  onChange={(e) => {
+                    setTouched(true);
+                    setFree(e.currentTarget.checked);
+                  }}
                 />
                 Freifeld in der Mitte („Bullshitfreie Zone“)
               </label>
@@ -245,13 +278,26 @@ export function Create() {
               role="status"
               data-testid="term-counter"
             >
-              {active} Begriffe aktiv (min. {need})
+              {cfg ? `${active} Begriffe aktiv (min. ${need})` : "…"}
             </span>
           </div>
-          {TERM_CATEGORIES.map((cat) => {
-            const terms = ACTIVE_DEFAULT_TERMS.filter((t) => t.category === cat.id);
-            const on = terms.filter((t) => !disabled.has(t.id)).length;
-            const isOpen = openCats.has(cat.id);
+          {!cfg &&
+            (cfgState.kind === "error" ? (
+              <div class="cfg-state" role="alert" data-testid="config-error">
+                <p class="err">Die Begriffsliste konnte nicht geladen werden. {cfgState.message}</p>
+                <button type="button" class="btn ghost sm" onClick={() => void loadConfig()}>
+                  Nochmal versuchen
+                </button>
+              </div>
+            ) : (
+              <p class="cfg-state muted" aria-busy="true" data-testid="config-loading">
+                Lade Standardbegriffe <span class="dots" aria-hidden="true" />
+              </p>
+            ))}
+          {categories.map((cat) => {
+            const catTerms = terms.filter((t) => t.category === cat.id);
+            const on = catTerms.filter((t) => !disabled.has(t.id)).length;
+            const open = isOpen(cat.id);
             return (
               <div key={cat.id} class="cat" role="group" aria-labelledby={`cat-${cat.id}`}>
                 <div class="cat-h">
@@ -259,7 +305,7 @@ export function Create() {
                     type="button"
                     class="cat-toggle"
                     id={`cat-${cat.id}`}
-                    aria-expanded={isOpen}
+                    aria-expanded={open}
                     aria-controls={`cat-chips-${cat.id}`}
                     onClick={() => toggleCat(cat.id)}
                   >
@@ -268,14 +314,14 @@ export function Create() {
                     </span>
                     {cat.label}{" "}
                     <small>
-                      {on}/{terms.length}
+                      {on}/{catTerms.length}
                     </small>
                   </button>
                   <div class="cat-tools">
                     <button
                       type="button"
                       class="btn ghost xs"
-                      disabled={on === terms.length}
+                      disabled={on === catTerms.length}
                       onClick={() => setCategory(cat.id, true)}
                     >
                       Alle<span class="sr"> {cat.label}</span>
@@ -290,9 +336,9 @@ export function Create() {
                     </button>
                   </div>
                 </div>
-                {isOpen && (
+                {open && (
                   <div class="chips" id={`cat-chips-${cat.id}`}>
-                    {terms.map((t) => (
+                    {catTerms.map((t) => (
                       <button
                         key={t.id}
                         type="button"
@@ -364,7 +410,7 @@ export function Create() {
           <a class="btn ghost sm" href="/" onClick={linkHandler("/")}>
             ‹ Zurück
           </a>
-          <button class="btn pink" type="submit" disabled={busy || tooFew} data-testid="create-submit">
+          <button class="btn pink" type="submit" disabled={busy || tooFew || !cfg} data-testid="create-submit">
             {busy ? "Eröffne …" : "Raum eröffnen 🎰"}
           </button>
         </div>
