@@ -39,6 +39,8 @@ Kolleginnen und Kollegen öffnen während eines (Video-)Meetings die App. Jede P
 
 ## 2. Entscheidungen A–E (vom Nutzer entschieden)
 
+> **Nachtrag 22.12.2026:** A, B und D sind teilweise überholt. Der Admin pflegt die Standardliste zentral (statt nur im Code), es gibt eine dauerhafte Rangliste pro Name, und alle offenen Räume stehen öffentlich auf der Startseite. Details in §17.
+
 ### Entscheidung A: Begriffspool – ✅ **Standardliste + pro Raum**
 
 - Die App liefert eine feste deutsche Standardliste aus (Anhang A, 100 Begriffe, im Code gebündelt).
@@ -1084,6 +1086,35 @@ Nicht geplant (durch A/B/D ausgeschlossen): Accounts, dauerhafte Team-Listen, gl
 | 16 | Welcher Design-Entwurf? | ✅ Entschieden: Entwurf 2 „Bingohalle“ (Entscheidung E) |
 | 17 | Max. Länge eines Begriffs | 48 Zeichen (passt auf 5×5 am Handy) |
 | 18 | Automatische Bingo-Erkennung oder „BINGO!“-Knopf? | Automatisch. Ein optionaler „BINGO rufen“-Knopf als reiner Spaß-Effekt ist möglich (M3). |
+
+---
+
+## 17. Halle: Raumliste, Rangliste, Admin (Nachtrag 22.12.2026)
+
+Neue Wünsche nach M1, vom Nutzer entschieden:
+
+| Thema | Entscheidung |
+|---|---|
+| Raumliste | Jeder sieht alle offenen Räume auf der Startseite und tritt mit einem Klick bei (mit dem zuletzt benutzten Namen). |
+| Rangliste | Dauerhaft über alle Räume und Meetings, **pro Name** (`nameKey`). Punkte: 1. Platz 3, 2. Platz 2, 3. Platz 1; dazu Siege, 2./3. Plätze und Bingos. Ein Bingo zählt nur, wenn die Runde mindestens N Spieler mit Karte hatte (Standard 2, einstellbar). |
+| Admin | Passwortgeschützt. Darf: Standard-Begriffe pflegen, Räume moderieren (schließen, Spieler entfernen), Rangliste verwalten (löschen, zusammenführen, zurücksetzen), Standardwerte für neue Räume setzen (Kartengröße, Freifeld, max. Spieler, Ablaufzeit, Mindestspieler für die Rangliste). |
+
+Verworfen: Rangliste pro Gerät (Handy und Laptop wären zwei Spieler), monatlich zurückgesetzt, nur pro Raum.
+
+### 17.1 Architektur
+
+- **HallDO**: ein zusätzliches SQLite-Durable-Object als Singleton (Name `hall`, gleiche Jurisdiktion wie die Räume). Es hält Raumverzeichnis, Rangliste, die globale Begriffsliste (beim ersten Zugriff aus `default-terms.de.ts` befüllt) und die Standardwerte.
+- **Räume melden an die Halle** (ohne die eigene Verarbeitung zu blockieren): Anlegen, Beitritt, Austritt, Host-Wechsel, Rundenstart, Aktivität, Schließen/Ablauf sowie jedes Bingo mit Platz und Spielerzahl der Runde. Die Halle zählt jedes Bingo genau einmal (Schlüssel Raum + Runde + Spieler).
+- **Raum anlegen** holt Begriffe und Standardwerte aus der Halle; Admin-Änderungen gelten nur für neue Räume.
+- **Öffentliche Lesezugriffe** (`/api/config`, `/api/rooms`, `/api/leaderboard`) haben ein eigenes großzügiges Rate-Limit und einen kurzen Zwischenspeicher pro Isolate, weil die Startseite alle 5 s nachlädt und Kollegen oft eine IP teilen.
+- **Admin-Anmeldung**: Passwort als Cloudflare-Secret `ADMIN_PASSWORD` (lokal `.dev.vars`). Nach dem Login ein zustandsloses, signiertes Token (12 h), im Browser nur in `sessionStorage`. Ohne Secret ist der Admin-Bereich aus (503).
+- Schnittstelle: Block „Hall“ in `src/shared/api.ts`.
+
+### 17.2 Bewusste Kompromisse
+
+- **Namensklau**: Wer einen fremden Namen benutzt, sammelt Punkte für diesen Eintrag. Der Admin kann Einträge löschen oder zusammenführen.
+- **Öffentliche Raumliste**: Raum-Codes müssen nicht mehr erraten werden; Kick durch Host oder Admin bleibt der Schutz. Die schwer erratbaren Codes bleiben trotzdem, für Links.
+- **Solo-Punkte**: Ein Raum mit nur einer Person zählt nicht (Mindestspieler, Standard 2).
 
 ---
 
