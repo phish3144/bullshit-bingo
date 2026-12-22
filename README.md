@@ -2,6 +2,7 @@
 
 Multi-User-Bingo für Meetings: Jede Person bekommt eine eigene Karte mit typischen Meeting-Floskeln, markiert, was gesagt wird, und alle im Raum sehen Fortschritt, Live-Feed und Platzierungen. Läuft auf Cloudflare Workers mit einem Durable Object pro Raum.
 
+- Live: https://bullshit-bingo.f3x.workers.dev
 - Konzept und Architektur: [`docs/PLAN.md`](docs/PLAN.md)
 - Designentwürfe (gewählt: Entwurf 2 „Bingohalle“): [`designs/`](designs/)
 
@@ -38,7 +39,7 @@ pnpm test:e2e
 pnpm run deploy
 ```
 
-Baut und deployt per Wrangler. Für GitHub Actions (`.github/workflows/deploy.yml`, bei Push auf `main`) braucht das Repo die Secrets `CLOUDFLARE_API_TOKEN` (Vorlage „Edit Cloudflare Workers“) und `CLOUDFLARE_ACCOUNT_ID`; ohne sie wird der Deploy übersprungen.
+Baut und deployt per Wrangler. Der Deploy-Workflow lässt sich auch von Hand starten (Actions → Deploy → Run workflow). Für GitHub Actions (`.github/workflows/deploy.yml`, bei Push auf `main`) braucht das Repo die Secrets `CLOUDFLARE_API_TOKEN` (Vorlage „Edit Cloudflare Workers“) und `CLOUDFLARE_ACCOUNT_ID`; ohne sie wird der Deploy übersprungen.
 
 Vor dem ersten Deploy festlegen: `ROOM_JURISDICTION` in `wrangler.jsonc` (Standard `eu`). Ein späterer Wechsel trennt bestehende Räume.
 

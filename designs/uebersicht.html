@@ -127,9 +127,9 @@ pre{background:var(--mist);border-radius:12px;padding:16px;margin:0;font:13px/1.
 
 <header class="band hero">
   <div class="in">
-    <div class="meta">Bullshit-Bingo · Stand 21.12.2026 · M1 gebaut, noch nicht online</div>
+    <div class="meta">Bullshit-Bingo · Stand 22.12.2026 · M1 live: <a href="https://bullshit-bingo.f3x.workers.dev">bullshit-bingo.f3x.workers.dev</a></div>
     <h1>Die Bingohalle wird gebaut: Entwurf 2 auf Cloudflare</h1>
-    <p class="lead">Entschieden: Entwurf 2 „Bingohalle“ ist die Basis, mit Pssst-Modus fürs Meeting und Hallen-Anzeige für den Beamer; dazu kommt der Chef-Modus aus Entwurf 1. Technisch läuft jeder Raum in einem eigenen Durable Object, eine Datenbank braucht es nicht. Meilenstein M1 ist gebaut und getestet, aber noch nicht bei Cloudflare deployt.</p>
+    <p class="lead">Entschieden: Entwurf 2 „Bingohalle“ ist die Basis, mit Pssst-Modus fürs Meeting und Hallen-Anzeige für den Beamer; dazu kommt der Chef-Modus aus Entwurf 1. Technisch läuft jeder Raum in einem eigenen Durable Object, eine Datenbank braucht es nicht. Meilenstein M1 ist gebaut, getestet und läuft auf Cloudflare.</p>
     <div class="rail" id="rail" tabindex="0" aria-label="Die drei Entwürfe als Handy-Vorschau"></div>
     <div class="nav-btns" id="navb"><button type="button" id="prev" aria-label="Vorheriger Entwurf">‹</button><button type="button" id="next" aria-label="Nächster Entwurf">›</button></div>
   </div>
@@ -141,8 +141,8 @@ pre{background:var(--mist);border-radius:12px;padding:16px;margin:0;font:13px/1.
 
 <main>
 <section class="band alt" id="m1"><div class="in">
-  <h2>M1 ist gebaut: eine Runde mit vier Leuten läuft</h2>
-  <p class="lead">Echte Screenshots der App gegen den lokalen Server mit Worker und Raum-Objekt, vier Browser gleichzeitig. Online ist sie noch nicht; dafür fehlt der Cloudflare-Zugang.</p>
+  <h2>M1 läuft: eine Runde mit vier Leuten funktioniert</h2>
+  <p class="lead">Echte Screenshots der App gegen den lokalen Server mit Worker und Raum-Objekt, vier Browser gleichzeitig. Live unter <a href="https://bullshit-bingo.f3x.workers.dev">bullshit-bingo.f3x.workers.dev</a>, deployt über GitHub Actions.</p>
   <div class="shots">
     <figure class="wide"><img src="screenshots/m1-desktop-spiel.png" alt="Spielansicht am Desktop: Karte mit B-I-N-G-O-Kugeln, Anzeigetafel mit vier Spielern und Live-Ticker" loading="lazy"><figcaption>Desktop: Karte, Anzeigetafel mit „noch 1“, Live-Ticker</figcaption></figure>
     <figure><img src="screenshots/m1-mobile-spiel.png" alt="Spielansicht am Handy" loading="lazy"><figcaption>Handy: Spiel</figcaption></figure>
@@ -152,7 +152,7 @@ pre{background:var(--mist);border-radius:12px;padding:16px;margin:0;font:13px/1.
   <div class="facts" style="margin-top:28px">
     <div><span class="big">161</span><b>Unit- und Worker-Tests</b>Spiellogik, Namen, Begriffe, Protokoll, HTTP, WebSocket, Host-Rechte, Ablauf und Aufräumen.</div>
     <div><span class="big">3 Browser</span><b>Ende-zu-Ende-Test</b>Beitreten per Link, BINGO kommt bei allen an, Reload behält die Karte, neue Runde mischt neu.</div>
-    <div><span class="big">CI grün</span><b>GitHub Actions</b>Lint, Typen, Tests, Build und E2E bei jedem Push. Der Deploy-Workflow wartet auf Cloudflare-Secrets.</div>
+    <div><span class="big">CI grün</span><b>GitHub Actions</b>Lint, Typen, Tests, Build und E2E bei jedem Push; der Deploy-Workflow bringt die App zu Cloudflare.</div>
     <div><span class="big">6,4 : 1</span><b>Kontrast Pink</b>Weiß auf dem abgedunkelten Pink; Schriften Bungee und Inter selbst gehostet.</div>
   </div>
 </div></section>
